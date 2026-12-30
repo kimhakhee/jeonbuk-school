@@ -180,6 +180,7 @@ body.landing{--bg:#f6f6f7;--ink:#23232b;--line:#e4e4e7;--sub:#64646c;background:
 @media(max-width:1050px){.lounge{grid-template-columns:165px minmax(0,1fr)}.news{grid-column:2;border:0;padding:0}}
 @media(max-width:899px){.lounge{display:block;max-width:680px;margin:auto;padding-top:15px}.channels{display:none}.news{margin-top:30px}.landing #globalSearch{width:42vw}}
 @media(max-width:580px){.landing #globalSearch{width:auto;flex:1;min-width:0}.landing #globalSearch .search{padding:0 7px;gap:3px}.landing #globalSearch .search input{font-size:13px;height:38px}.landing #globalSearch .search .ib{display:none}.landing .logo{font-size:19px;gap:3px}.landing .logo svg{width:24px}.landing .bar{height:58px}.welcome div{padding:10px 12px}.welcome b{font-size:12px;padding:8px}.welcome{margin-bottom:15px}.welcome strong{font-size:15px}.stream .card{padding:14px}.stream .chips button,.stream select{padding:5px 8px;font-size:13px}.stream .compose textarea{min-height:88px}.stream h1{font-size:23px}}
+.news .priority{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:26px}.news .priority h2{margin-top:0}.priority .row{gap:6px}.priority .btn{padding:8px 12px}.priority .field{padding:8px;font-size:15px}
 </style>
 </head>
 <body>
@@ -343,7 +344,7 @@ ${notices.length?`<a class="bulletin" href="#/p/${notices[0].id}"><b>공지</b><
 <button class="btn" style="margin-left:auto">나누기</button></div></form>
 ${a.slice(0,lim).map(p=>post(p,false,true)).join('')||`<div class="card empty">${bq||filt!='전체'?'조건에 맞는 글이 없어요.':'아직 글이 없어요. 첫 이야기를 들려주세요.'}</div>`}
 ${a.length>lim?'<button class="btn soft" data-more style="width:100%">더 보기</button>':''}
-</section><aside class="news">${rail("grade")}${rail("meet")}<section><h2>나의 할 일</h2>${todos()}</section></aside></div>`}
+</section><aside class="news"><section class="priority"><h2>나의 할 일</h2>${todos()}</section>${rail("grade")}${rail("meet")}</aside></div>`}
 function replyBox(p){
 const replies=p.cm.filter(c=>!c.hid||c.own||isAdmin()).slice(-2);
 return `<div class="replies">${replies.map(c=>`<a href="#/p/${p.id}"><b>${E(c.a)}</b> ${E(c.x)}</a>`).join('')}
