@@ -176,7 +176,7 @@ body.landing{--bg:#f6f6f7;--ink:#23232b;--line:#e4e4e7;--sub:#64646c;background:
 .stream .post .clip{-webkit-line-clamp:7}.stream .act{justify-content:space-around;align-items:center}.stream .act .end{margin-left:0}
 .replies{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.replies a{display:block;font-size:15px;margin-bottom:9px;overflow-wrap:anywhere}.replies b{margin-right:8px}
 .replies .row{position:relative}.replies input{min-width:0;background:#f6f6f7;border:none;padding-right:48px}.replies button{position:absolute;right:4px;width:38px;height:38px;font-size:22px}.replies .av{width:34px;height:34px}
-.news{border-left:1px solid var(--line);padding-left:22px}.news section{margin-bottom:34px}.news h2{font-size:18px;margin:5px 0 13px}.news a{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px}.news small{color:var(--sub);font-size:13px}.news .field{min-width:0}
+.news{border-left:1px solid var(--line);padding-left:22px}.news section{margin-bottom:34px}.news h2{font-size:18px;margin:5px 0 13px}.news a{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px}.news small{color:var(--sub);font-size:13px}.news .field{min-width:0}.news h2 a{font-size:18px;padding:0}.news h2 a:hover,.news a:hover span{color:var(--rose-d)}
 @media(max-width:1050px){.lounge{grid-template-columns:165px minmax(0,1fr)}.news{grid-column:2;border:0;padding:0}}
 @media(max-width:899px){.lounge{display:block;max-width:680px;margin:auto;padding-top:15px}.channels{display:none}.news{margin-top:30px}.landing #globalSearch{width:42vw}}
 @media(max-width:580px){.landing #globalSearch{width:auto;flex:1;min-width:0}.landing #globalSearch .search{padding:0 7px;gap:3px}.landing #globalSearch .search input{font-size:13px;height:38px}.landing #globalSearch .search .ib{display:none}.landing .logo{font-size:19px;gap:3px}.landing .logo svg{width:24px}.landing .bar{height:58px}.welcome div{padding:10px 12px}.welcome b{font-size:12px;padding:8px}.welcome{margin-bottom:15px}.welcome strong{font-size:15px}.stream .card{padding:14px}.stream .chips button,.stream select{padding:5px 8px;font-size:13px}.stream .compose textarea{min-height:88px}.stream h1{font-size:23px}}
@@ -325,8 +325,8 @@ const chips=(a,cur,k)=>`<div class="chips">${a.map(c=>`<button data-${k}="${c[0]
 const sform=q=>`<form class="search" id="sf" role="search">${I('search')}<input name="q" value="${E(q||'')}" aria-label="전체 글 검색" placeholder="수업, 업무, 고민 검색"><button class="btn">검색</button></form>`;
 function todos(){return `<ul class="todo">${S.todo.map((t,i)=>`<li><label><input type="checkbox" data-todo="${i}" ${t.d?'checked':''}><span>${E(t.x)}</span></label><button class="ib" data-tdel="${i}" aria-label="${E(t.x)} 삭제">${I('x')}</button></li>`).join('')}</ul>${S.todo.length?'':'<p class="meta">할 일을 모두 비웠어요.</p>'}<form class="row" id="tf"><input class="field" name="x" maxlength="60" aria-label="새 할 일" placeholder="할 일 추가"><button class="btn soft">추가</button></form>`}
 function home(){
-const vp=visible().sort((a,b)=>b.ts-a.ts), notices=vp.filter(p=>p.no), recent=vp.filter(p=>!p.no&&p.b!='talk');
-const rail=(title,rows,empty)=>`<section><h2>${title}</h2>${rows.slice(0,5).map(p=>`<a href="#/p/${p.id}"><span>${E(p.t||p.x)}</span><small>${ago(p.ts)}</small></a>`).join('')||`<small>${empty}</small>`}</section>`;
+const vp=visible().sort((a,b)=>b.ts-a.ts), notices=vp.filter(p=>p.no);
+const rail=k=>`<section><h2><a href="#/b/${k}">${I(k)}<span>${B[k].n}</span>→</a></h2>${vp.filter(p=>p.b===k&&!p.no&&!p.hid).slice(0,5).map(p=>`<a href="#/p/${p.id}"><span>${E(p.t||p.x)}</span><small>${ago(p.ts)}</small></a>`).join('')||`<small>아직 올라온 글이 없어요.</small>`}</section>`;
 const a=inB('talk'),cats=B.talk.cat;
 return `<div class="lounge">
 <nav class="channels" aria-label="게시판 메뉴">${Object.entries(B).map(([k,b])=>`<a href="#/b/${k}" class="${k==='talk'?'here':''}">${I(k)}${b.n}</a>`).join('')}
@@ -343,7 +343,7 @@ ${notices.length?`<a class="bulletin" href="#/p/${notices[0].id}"><b>공지</b><
 <button class="btn" style="margin-left:auto">나누기</button></div></form>
 ${a.slice(0,lim).map(p=>post(p,false,true)).join('')||`<div class="card empty">${bq||filt!='전체'?'조건에 맞는 글이 없어요.':'아직 글이 없어요. 첫 이야기를 들려주세요.'}</div>`}
 ${a.length>lim?'<button class="btn soft" data-more style="width:100%">더 보기</button>':''}
-</section><aside class="news">${notices.length&&rail('알립니다',notices,'등록된 공지가 없어요.')||''}${rail('새로 올라온 글',recent,'다른 게시판에 아직 글이 없어요.')}<section><h2>나의 할 일</h2>${todos()}</section></aside></div>`}
+</section><aside class="news">${rail("grade")}${rail("meet")}<section><h2>나의 할 일</h2>${todos()}</section></aside></div>`}
 function replyBox(p){
 const replies=p.cm.filter(c=>!c.hid||c.own||isAdmin()).slice(-2);
 return `<div class="replies">${replies.map(c=>`<a href="#/p/${p.id}"><b>${E(c.a)}</b> ${E(c.x)}</a>`).join('')}
