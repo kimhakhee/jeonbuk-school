@@ -182,16 +182,20 @@ body.landing{--bg:#f6f6f7;--ink:#23232b;--line:#e4e4e7;--sub:#64646c;background:
 @media(max-width:580px){.landing #globalSearch{width:auto;flex:1;min-width:0}.landing #globalSearch .search{padding:0 7px;gap:3px}.landing #globalSearch .search input{font-size:13px;height:38px}.landing #globalSearch .search .ib{display:none}.landing .logo{font-size:19px;gap:3px}.landing .logo svg{width:24px}.landing .bar{height:58px}.welcome div{padding:10px 12px}.welcome b{font-size:12px;padding:8px}.welcome{margin-bottom:15px}.welcome strong{font-size:15px}.stream .card{padding:14px}.stream .chips button,.stream select{padding:5px 8px;font-size:13px}.stream .compose textarea{min-height:88px}.stream h1{font-size:23px}}
 .news .priority{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:26px}.news .priority h2{margin-top:0}.priority .row{gap:6px}.priority .btn{padding:8px 12px}.priority .field{padding:8px;font-size:15px}
 
-.channel{display:flex;align-items:center;border-radius:12px}
-.channel a{flex:1;min-width:0;padding-right:0;gap:9px}
-.channel .expand{width:32px;min-height:42px;font-size:24px;color:var(--sub)}
-.channel.here>a,.channel.here>.expand,.channel:hover .expand{color:var(--rose-d)}
-.channel:hover{background:#fff}
-.channels .flyout{position:fixed;inset:auto;margin:0;max-height:calc(100dvh - 28px);width:min(430px,90vw);border:1px solid var(--line);border-radius:14px;padding:12px 18px 18px;background:white;color:var(--ink);box-shadow:0 10px 34px #2222;font-weight:400}
-.flyout b{display:flex;gap:10px;align-items:center}
-.flyout>div+div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.flyout [data-jump]{padding:9px 12px;border-radius:9px}
-.flyout [aria-pressed=true],.flyout [data-jump]:hover{color:var(--rose-d);background:var(--blush)}
+
+.channels{max-height:calc(100dvh - 112px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:3px;align-content:start}
+.channels summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;min-height:46px;border-radius:10px;padding:8px 10px;color:#55555b;scroll-margin:82px}
+.channels summary::-webkit-details-marker{display:none}
+.channels summary:after{content:'';width:7px;height:7px;border-right:1.7px solid;border-bottom:1.7px solid;transform:rotate(-45deg);margin-left:auto;margin-right:4px}
+.channels details[open]>summary:after{transform:rotate(45deg)}
+.channels summary:hover,.channels details[open]>summary{color:var(--rose-d);font-weight:700}
+.channels>details[open]>summary{background:var(--blush)}
+.channels details>div{margin:3px 0 4px 18px;padding-left:6px;border-left:1px solid #dfdce0}
+.channels details a,.channels details details summary{padding:7px 10px;min-height:38px;font-size:15px;gap:6px}
+.channels a[aria-current]{color:var(--rose-d);background:#fff;font-weight:700}
+.channels a[aria-current]:before{content:'';border-radius:50%;background:currentColor;width:6px;height:6px;flex:none}
+@media(min-width:900px) and (max-width:1190px){.channels summary{padding-inline:5px;font-size:15px;gap:5px}.channels details>div{margin-left:10px;padding-left:4px}}
+@media(max-width:899px){.channels.expanded{position:static;display:grid;max-height:none;padding:10px;margin-bottom:16px;background:white;border:1px solid var(--line);border-radius:14px}.channels,.channels details{scroll-margin-top:80px}.channels details a{min-height:44px}}
 .boardpane{min-width:0}
 .boardpane .ph{padding:0 0 20px}
 .boardpane .line{flex-wrap:wrap;margin:0 0 12px;padding:0;gap:6px}
@@ -213,15 +217,15 @@ body.landing{--bg:#f6f6f7;--ink:#23232b;--line:#e4e4e7;--sub:#64646c;background:
 @media(max-width:899px){.boardpane .tool .meta{width:100%}.boardpane .tool .search{max-width:none}.boardpane .line{flex-wrap:nowrap}}
 
 
-@media(min-width:900px) and (max-width:1190px){.boardpane .bm .av{display:none}.boardpane .bm .nm{max-width:62px}.channel a{font-size:15px;padding-left:7px}}
+@media(min-width:900px) and (max-width:1190px){.boardpane .bm .av{display:none}.boardpane .bm .nm{max-width:62px}}
 @media(max-width:899px){.inside .news{margin-top:28px}}
-@media(min-width:900px){html{scrollbar-gutter:stable}.boardpane{overflow-wrap:anywhere}.boardpane .tool .search{min-width:140px}.channel a{white-space:nowrap}}
+@media(min-width:900px){html{scrollbar-gutter:stable}.boardpane{overflow-wrap:anywhere}.boardpane .tool .search{min-width:140px}}
 .subgrades{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-3px 0 16px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .subgrades .chips{margin:0;gap:5px}.subgrades select{border:1px solid var(--line);border-radius:16px;background:white;padding:7px 12px;color:inherit}
 .boardpane .subgrades .chips .on{background:var(--rose-d);border-color:var(--rose-d)}
 .boardpane .bm .tag{max-width:45%;white-space:normal;overflow-wrap:anywhere}.post .row{flex-wrap:wrap}.post .tag{white-space:normal}
 @media(max-width:1190px){.boardpane .bl:not(.pn)>a:has(.bm .tag){flex-wrap:wrap}.boardpane .bm .tag{max-width:100%}}
-.directory h2{font-size:19px;margin-bottom:12px}.directory>div{display:flex;flex-wrap:wrap;gap:8px}.directory a{font-size:15px;border:1px solid var(--line);padding:9px 14px;border-radius:12px}.directory a:hover,.roomName{color:var(--rose-d);background:var(--blush)}.roomName{border-radius:12px;padding:12px 16px;font-weight:700;margin-top:12px}
+.roomName{color:var(--rose-d);background:var(--blush)}.roomName{border-radius:12px;padding:12px 16px;font-weight:700;margin-top:12px}
 </style>
 </head>
 <body>
@@ -309,28 +313,9 @@ const roomKey=(k,c)=>k==='grade'?baseClass(c):c;
 const hasRoom=(k,c)=>k==='grade'?isRoom(gradeKey(c)):k!=='talk'&&B[k]?.cat.includes(c);
 const roomTitle=(k,c)=>k==='grade'?baseClass(c):B[k].n+' · '+c;
 const postPath=p=>roomPath(p.b,hasRoom(p.b,p.k)?p.k:'');
-function directory(k){
- if(k==='grade')return gradeDirectory();
- const b=B[k];
- return head(b.n,b.d)+'<section class="card directory"><h2>분류 선택</h2><div>'+
- b.cat.map(c=>'<a href="'+roomPath(k,c)+'">'+E(c)+'</a>').join('')+'</div></section>'
-}
-function gradeDirectory(){
- const current=levelOf(filt);
- return head('우리 학교급','글을 읽거나 쓸 곳을 선택하세요.')+
- (current?chips(levelNames.map(n=>[n,n]),current,'cat'):'')+
- (levelNames.filter(n=>!current||n===current).map(n=>`<section class="card directory"><h2>${n}</h2><div>${[...levels[n],...(n==='초등학교'&&visible().some(p=>p.b==='grade'&&p.k==='전담·특수')?['전담·특수']:[])].map(c=>`<a href="${roomPath('grade',n+' · '+c)}">${c}</a>`).join('')}</div></section>`).join(''))
-}
 function fixedRoom(c){
  const key=baseClass(c);
  return `<p class="roomName">${E(key)}</p><input type="hidden" name="b" value="grade"><input type="hidden" name="k" value="${E(key)}">${levelInputs(levelOf(key),c,true)}`
-}
-function gradeFilters(){
-const n=levelOf(filt),legacy=visible().some(p=>p.b==='grade'&&p.k==='전담·특수');
-let html=chips(levelNames.map(c=>[c,c]),n||filt,'cat');
-if(!n)return html;
-const items=levels[n]===secondary?['특수']:[...levels[n],...(legacy&&n==='초등학교'?['전담·특수']:[])];
-return html+`<div class="subgrades">${chips(items.map(c=>[n+' · '+c,c]),filt,'cat')}${levels[n]===secondary?`<select id="subjectFilter" aria-label="교과별"><option value="${n}">교과별</option>${subjects.map(c=>`<option value="${n} · ${c}" ${filt===n+' · '+c?'selected':''}>${c}</option>`).join('')}</select>`:''}</div>`
 }
 const B={
 talk:{n:'도란도란',d:'오늘 있었던 일, 편하게 나눠요',c:0,cat:['일상','고민','칭찬','정보']},
@@ -435,28 +420,35 @@ const chips=(a,cur,k)=>`<div class="chips">${a.map(c=>`<button data-${k}="${c[0]
 const sform=q=>`<form class="search" id="sf" role="search">${I('search')}<input name="q" value="${E(q||'')}" aria-label="통합 검색" placeholder="수업, 업무, 고민 검색"><button class="btn">검색</button></form>`;
 function todos(){return `<ul class="todo">${S.todo.map((t,i)=>`<li><label><input type="checkbox" data-todo="${i}" ${t.d?'checked':''}><span>${E(t.x)}</span></label><button class="ib" data-tdel="${i}" aria-label="${E(t.x)} 삭제">${I('x')}</button></li>`).join('')}</ul>${S.todo.length?'':'<p class="meta">할 일을 모두 비웠어요.</p>'}<form class="row" id="tf"><input class="field" name="x" maxlength="60" aria-label="새 할 일" placeholder="할 일 추가"><button class="btn soft">추가</button></form>`}
 function channelNav(active){
-return `<nav class="channels" aria-label="게시판 메뉴">${Object.entries(B).map(([k,b])=>`<div class="channel ${active===k?'here':''}">
-<a href="#/b/${k}" ${active===k?'aria-current="page"':''}>${I(k)}${b.n}</a>
-<button type="button" class="expand" aria-label="${b.n} 분류" popovertarget="menu-${k}">›</button>
-<section id="menu-${k}" popover class="flyout" aria-label="${b.n} 분류 선택"><div class="row sb"><b>${I(k)} ${b.n}</b><button class="ib" aria-label="분류 닫기" popovertarget="menu-${k}" popovertargetaction="hide">${I('x')}</button></div>
-<div>${b.cat.map(c=>`<button data-jump="${k}" data-choice="${E(c)}" aria-pressed="${active===k&&(filt===c||k==='grade'&&levelOf(filt)===c)}">${E(c)}</button>`).join('')}</div></section></div>`).join('')}
-<a href="#/scrap" class="${active==='scrap'?'here':''}">${I('mark')}스크랩 보관함</a></nav>`}
-function placeMenu(menu){
-const box=menu.parentElement.getBoundingClientRect();
-menu.style.left=Math.min(box.right+6,innerWidth-menu.offsetWidth-12)+'px';
-menu.style.top=Math.max(12,Math.min(box.top,innerHeight-menu.offsetHeight-14))+'px'
+ const [r,id]=route(),p=r==='p'?visible().find(x=>x.id==id):null;
+ const key=p?roomKey(p.b,p.k):roomChoice(),level=active==='grade'?levelOf(key):null;
+ const leaf=(k,c,label=c)=>`<a href="${roomPath(k,c)}" ${active===k&&key===c?'aria-current="page"':''}>${E(label)}</a>`;
+ const schools=()=>levelNames.map(n=>{
+   const cats=[...levels[n]];
+   if(n==='초등학교'&&visible().some(x=>x.b==='grade'&&x.k==='전담·특수'))cats.push('전담·특수');
+   return `<details name="school-level" ${level===n?'open':''}><summary>${n}</summary><div>${cats.map(c=>leaf('grade',n+' · '+c,c)).join('')}</div></details>`
+ }).join('');
+ return `<nav class="channels" aria-label="게시판 메뉴">
+ <a href="#/b/talk" class="${active==='talk'?'here':''}">${I('talk')}도란도란</a>
+ ${Object.entries(B).filter(([k])=>k!=='talk').map(([k,b])=>`<details name="board-group" ${active===k?'open':''}><summary>${I(k)}${b.n}</summary><div>${k==='grade'?schools():b.cat.map(c=>leaf(k,c)).join('')}</div></details>`).join('')}
+ <a href="#/scrap" class="${active==='scrap'?'here':''}">${I('mark')}스크랩 보관함</a></nav>`
 }
-document.addEventListener('toggle',e=>{if(e.target.matches?.('.flyout:popover-open'))placeMenu(e.target)},true);
-addEventListener('resize',()=>{const panel=$('.flyout:popover-open');if(panel)placeMenu(panel)});
+function mobileBoards(k){
+ const nav=$('.channels');if(!nav)return;
+ const group=k&&[...nav.querySelectorAll(':scope > details')].find(d=>d.firstElementChild.textContent.trim()===B[k].n);
+ if(group)group.open=true;
+ nav.classList.toggle('expanded',!!group||!nav.classList.contains('expanded'));
+ if(nav.classList.contains('expanded'))(group||nav).scrollIntoView({block:'start'});
+}
 function boardAside(vp=visible().sort((a,b)=>b.ts-a.ts)){
 const rail=k=>`<section><h2><a href="#/b/${k}">${I(k)}<span>${B[k].n}</span>→</a></h2>${vp.filter(p=>p.b===k&&!p.no&&!p.hid).slice(0,5).map(p=>`<a href="#/p/${p.id}"><span>${E(p.t||p.x)}</span><small>${ago(p.ts)}</small></a>`).join('')||`<small>아직 올라온 글이 없어요.</small>`}</section>`;
 return `<aside class="news"><section class="priority"><h2>나의 할 일</h2>${todos()}</section>${rail("grade")}${rail("meet")}</aside>`}
-function home(){
+function home(active='talk'){
 const vp=visible().sort((a,b)=>b.ts-a.ts), notices=vp.filter(p=>p.no);
 
 const a=inB('talk'),cats=B.talk.cat;
 return `<div class="lounge">
-${channelNav('talk')}
+${channelNav(active)}
 <section class="stream">
 <a class="welcome" href="#/b/grade"><div><small>전북스쿨 · 우리 학교급</small><strong>같은 학교급 선생님들과 <em>수업 이야기</em>를 나눠요</strong></div><b>바로가기 →</b></a>
 <div class="sh"><h1>도란도란</h1></div>
@@ -474,8 +466,8 @@ function replyBox(p){
 const replies=p.cm.filter(c=>!c.hid||c.own||isAdmin()).slice(-2);
 return `<div class="replies">${replies.map(c=>`<a href="#/p/${p.id}"><b>${E(c.a)}</b> ${E(c.x)}</a>`).join('')}
 <form class="row" data-reply data-id="${p.id}">${av(S.me.a)}<input class="field" name="x" required maxlength="500" aria-label="댓글" placeholder="댓글을 입력하세요"><button aria-label="댓글 등록">↑</button></form></div>`}
-function board(k){if(k!=='talk'&&!hasRoom(k,filt))return directory(k);const b=B[k],a=inB(k),n=visible().filter(p=>p.b==k&&p.no&&!bq&&(matchCategory(p)||p.k==='공지'));
-const top=`<div class="row sb">${head(E(k==='grade'?filt:b.n+' · '+filt),k==='grade'?'우리 학교급':b.d)}<button class="btn" data-write="${k}">${I("pen")}글쓰기</button></div>${k==='grade'?gradeFilters():chips(b.cat.map(c=>[c,c]),filt,'cat').replace('chips','chips line')}<div class="tool"><span class="meta">게시글 ${a.length+n.length}개</span><form class="search" id="bf" role="search"><input name="q" value="${E(bq)}" aria-label="이 게시판에서 검색" placeholder="이 게시판에서 검색"><button class="ib" aria-label="검색">${I('search')}</button></form><select id="bsort" aria-label="정렬">${[['new','최신순'],['hot','공감순'],['cm','댓글순']].map(o=>`<option value="${o[0]}" ${bs==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>${bq?`<p class="meta">‘${E(bq)}’ 검색 결과 ${a.length}개 <button class="btn soft" data-clear style="margin-left:8px">검색 지우기</button></p>`:''}`;
+function board(k){if(k!=='talk'&&!hasRoom(k,filt))return home(k);const b=B[k],a=inB(k),n=visible().filter(p=>p.b==k&&p.no&&!bq&&(matchCategory(p)||p.k==='공지'));
+const top=`<div class="row sb">${head(E(k==='grade'?filt:b.n+' · '+filt),k==='grade'?'우리 학교급':b.d)}<button class="btn" data-write="${k}">${I("pen")}글쓰기</button></div><div class="tool"><span class="meta">게시글 ${a.length+n.length}개</span><form class="search" id="bf" role="search"><input name="q" value="${E(bq)}" aria-label="이 게시판에서 검색" placeholder="이 게시판에서 검색"><button class="ib" aria-label="검색">${I('search')}</button></form><select id="bsort" aria-label="정렬">${[['new','최신순'],['hot','공감순'],['cm','댓글순']].map(o=>`<option value="${o[0]}" ${bs==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>${bq?`<p class="meta">‘${E(bq)}’ 검색 결과 ${a.length}개 <button class="btn soft" data-clear style="margin-left:8px">검색 지우기</button></p>`:''}`;
 const more=a.length>lim?'<button class="btn soft" data-more style="width:100%">더 보기</button>':'';
 const none=`<div class="card empty"><p>${bq?'찾는 글이 없어요. 다른 낱말로 검색해 보세요.':'아직 글이 없어요. 첫 글을 남겨 보세요.'}</p></div>`;
 if(k=='talk')return home();
@@ -487,7 +479,7 @@ const body=p.t?`<article class="card art"><span class="tag c${p.no?2:b.c}">${E(p
 <div class="act" style="margin-top:14px"><button data-like="${p.id}" class="${p.me?'on':''}" aria-pressed="${!!p.me}">${I('heart')}공감 ${p.l}</button><button data-scrap="${p.id}" class="${p.sc?'on':''}" aria-pressed="${!!p.sc}">${I('mark')}스크랩</button>${!p.own&&!p.no?`<button data-report="post" data-tid="${p.id}">신고</button>`:''}${p.own?`<button class="end" data-edit="${p.id}">수정</button>`:''}${p.own||isAdmin()?`<button class="${p.own?'':'end'}" data-del="${p.id}">삭제</button>`:''}</div></article>`:post(p,1);
 const cms=p.cm.filter(c=>!c.hid||c.own||isAdmin());
 return `<div style="max-width:760px;margin:auto"><p style="margin:14px 0 6px"><a class="meta" style="display:inline-block;padding:9px 0" href="${back}">← ${hasRoom(p.b,p.k)?E(roomTitle(p.b,p.k)):b.n}</a></p>${body}<section class="card"><h2 style="font-size:20px;margin-bottom:12px">댓글 ${cms.length}</h2>${cms.map((c,ci)=>{const idx=p.cm.indexOf(c);return `<div class="cm"><div class="row"><span class="who">${E(c.a)}</span><span class="meta">${ago(c.ts)}${c.ed?' · 수정됨':''}${c.hid?' · 숨김됨':''}</span><span class="cma">${c.own?`<button data-cmedit="${p.id}" data-ci="${idx}">수정</button>`:''}${c.own||isAdmin()?`<button data-cmdel="${p.id}" data-ci="${idx}">삭제</button>`:''}${!c.own?`<button data-report="comment" data-pid="${p.id}" data-tid="${c.id||idx}">신고</button>`:''}</span></div><p>${L(c.x)}</p></div>`}).join('')||'<p class="meta">따뜻한 한마디를 남겨 주세요.</p>'}<form class="row" id="cmf" data-id="${p.id}" style="margin-top:12px"><input class="field" name="x" maxlength="500" aria-label="댓글" placeholder="댓글 쓰기"><button class="btn">등록</button></form></section>${nx||pv?`<nav class="bl pn" aria-label="이전 글과 다음 글">${ln(nx,'다음 글')}${ln(pv,'이전 글')}</nav>`:''}<a class="btn soft" style="display:block;text-align:center" href="${back}">목록으로</a></div>`}
-const mobileMenu=()=>dh('게시판 메뉴')+`<div class="menu">${Object.entries(B).map(([k,b])=>`<a class="card" href="#/b/${k}"><span class="m c${b.c}">${I(k)}</span><span><b>${b.n}</b><span class="meta">${b.d}</span></span></a>`).join('')}<a class="card" href="#/scrap"><span class="m c1">${I('mark')}</span><span><b>스크랩 보관함</b><span class="meta">다시 보고 싶은 글을 모아요</span></span></a></div>`;
+
 function adminView(){
 if(!isAdmin())return head('접근 권한이 없어요','관리자만 열 수 있는 화면이에요.')+'<a class="btn" href="#/">홈으로</a>';
 const hiddenPosts=S.posts.filter(p=>p.hid||p.rc>0);
@@ -501,7 +493,9 @@ let cur='#/';try{cur=location.hash||'#/'}catch(e){}
 function route(){return cur==='#/all'?['']:cur.slice(2).split('/')}
 function go(h){if(cur==h){if(h.startsWith('#/b/')){filt=roomChoice();bq='';lim=15;draw();scrollTo(0,0)}return;}cur=h;try{if(self===top)history.pushState(null,'',h)}catch(e){}show()}
 function draw(){
-const locked=isLocked(),front=!locked&&(!route()[0]||route()[0]==='b'&&route()[1]==='talk');
+const locked=isLocked(),[view,boardId]=route();
+const parentView=view==='b'&&B[boardId]&&boardId!=='talk'&&!hasRoom(boardId,roomChoice());
+const front=!locked&&(!view||view==='b'&&boardId==='talk'||parentView);
 const side=!locked&&['b','all','scrap','p','search','admin'].includes(route()[0]),shell=front||side;
 document.body.classList.toggle('landing',shell);
 const globalSearch=$('#globalSearch');globalSearch.hidden=!shell||route()[0]==='search';
@@ -512,7 +506,7 @@ $('#nav').hidden=locked;$('#scrapBtn').hidden=locked;$('#me').hidden=locked;$('#
 $('#footNote').textContent=LIVE?'전북교육청 웹메일 인증 교사에게만 공개됩니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
 if(locked){$('#app').innerHTML=gateView();return}
 let [r,v]=route();let h;
-if(r=='b'&&B[v])h=board(v);else if(r=='p')h=detail(v);else if(r=='admin')h=adminView();
+if(parentView){filt='전체';h=home(v)}else if(r=='b'&&B[v])h=board(v);else if(r=='p')h=detail(v);else if(r=='admin')h=adminView();
 else if(r=='scrap')h=head('스크랩 보관함','다시 보고 싶은 글을 모아 두었어요')+list(visible().filter(p=>p.sc),'글 아래 책갈피를 누르면 여기에 모여요.');
 else if(r=='search'){let q='';try{q=decodeURIComponent(v||'')}catch(e){}const a=visible().filter(p=>!p.no&&(p.t+' '+p.x+' '+p.k+' '+p.r+' '+p.a).toLowerCase().includes(q.toLowerCase()));h=head('검색 결과',`‘${E(q)}’에 대한 글 ${a.length}개`)+`<div class="card" style="padding:6px">${sform(q)}</div>`+list([...a].sort((x,y)=>y.ts-x.ts),'찾는 글이 없어요. 다른 낱말로 검색해 보세요.')}
 else h=home();
@@ -521,10 +515,13 @@ if(side&&!front){
  h='<div class="lounge inside">'+channelNav(active)+'<section class="boardpane">'+h+'</section>'+boardAside()+'</div>'
 }
 $('#app').innerHTML=h;
+if(parentView&&window.matchMedia?.('(max-width:899px)').matches)$('.channels').classList.add('expanded');
+const currentLink=$('.channels a[aria-current]');
+if(currentLink&&currentLink.offsetParent&&currentLink.offsetTop>$('.channels').clientHeight-48)$('.channels').scrollTop=currentLink.offsetTop-140;
 if(front)document.querySelectorAll('#cf,[data-reply]').forEach(form=>{const draft=drafts.get(form.dataset.id||'main');if(draft){form.elements.x.value=draft[0];if(draft[1])form.elements.k.value=draft[1]}});const cl=$('.line .on');if(cl&&cl.parentNode)cl.parentNode.scrollLeft=cl.offsetLeft-20;if(r=='p'){const q=S.posts.find(p=>p.id==v);if(q){r='b';v=q.b}}$('#me').innerHTML=av(S.me.a);
 $('#nav').innerHTML=Object.entries(B).map(([k,b])=>`<a href="#/b/${k}" class="${r=='b'&&v==k?'on':''}">${b.n}</a>`).join('');
 const tab=(h,i,n,on)=>`<a href="${h}" class="${on?'on':''}">${I(i)}${n}</a>`;
-$('#tabs').innerHTML=tab('#/','home','홈',!r)+tab('#/b/grade','grade','우리 학교급',v=='grade')+`<button class="w" data-write="${r=='b'&&B[v]?v:'talk'}">${I('pen')}글쓰기</button>`+tab('#/b/work','work','업무가방',v=='work')+`<button data-menu>${I('all')}메뉴</button>`}
+$('#tabs').innerHTML=tab('#/','home','홈',!r)+`<button data-boards="grade">${I('grade')}우리 학교급</button>`+`<button class="w" data-write="${r=='b'&&B[v]?v:'talk'}">${I('pen')}글쓰기</button>`+`<button data-boards="work">${I('work')}업무가방</button>`+`<button data-menu>${I('all')}메뉴</button>`}
 
 const opts=(a,c)=>a.map(x=>`<option ${x==c?'selected':''}>${x}</option>`).join('');
 function dlg(h){const d=$('#dlg');d.innerHTML=h;d.showModal()}
@@ -601,15 +598,13 @@ if('goadmin' in d){$('#dlg').close();go('#/admin');return}
 if('logout' in d){$('#dlg').close();if(LIVE)await sb.auth.signOut();authState.user=null;authState.otpSent=0;await loadRemote();toast('로그아웃했어요');return}
 if(b.id=='me')return profile();
 if('close' in d)return $('#dlg').close();
-if('menu' in d)return dlg(mobileMenu());
-if(d.jump){
-const dest=roomPath(d.jump,d.choice);
-if(cur!==dest){cur=dest;try{if(self===top)history.pushState(null,'',dest)}catch{}}
-filt=d.choice;bs='new';bq='';lastB=d.jump;lim=15;pos=0;draw();scrollTo(0,0);return}
+if('menu' in d)return mobileBoards();
+if(d.boards)return mobileBoards(d.boards);
 if(d.order){bs=d.order;lim=15;draw();return}
+if(d.write&&b.classList.contains('w')&&$('#cf')){ $('#cf').elements.x.focus();$('#cf').scrollIntoView({block:'center'});return }
 if(d.write==='talk'&&$('#cf')){
  const form=$('#cf');
- if(b.classList.contains('w')){form.elements.x.focus();form.scrollIntoView({block:'center'});return}
+
  write('talk');$('#wf').elements.x.value=form.elements.x.value;$('#wf').elements.k.value=form.elements.k.value;return
 }
 if(d.write)return write(d.write);
@@ -622,10 +617,10 @@ if(d.cmdel){const p=f(d.cmdel),ci=+d.ci;if(!p||!p.cm[ci]||(!p.cm[ci].own&&!isAdm
 if(d.like){const p=f(d.like);if(!p)return;if(LIVE){if(p.me)await sb.from('post_likes').delete().match({post_id:p.id,user_id:authState.user.id});else await sb.from('post_likes').insert({post_id:p.id,user_id:authState.user.id})}p.me=!p.me;p.l+=p.me?1:-1}
 else if(d.scrap){const p=f(d.scrap);if(!p)return;if(LIVE){if(p.sc)await sb.from('post_scraps').delete().match({post_id:p.id,user_id:authState.user.id});else await sb.from('post_scraps').insert({post_id:p.id,user_id:authState.user.id})}p.sc=!p.sc;toast(p.sc?'스크랩했어요':'스크랩을 취소했어요')}
 else if(d.del){const p=f(d.del);if(!p||(!p.own&&!isAdmin()))return;if(!('ok' in d))return dlg(`${dh('이 글을 삭제할까요?')}<p class="meta">삭제한 글은 되돌릴 수 없어요.</p><div class="row" style="justify-content:flex-end"><button class="btn soft" data-close>취소</button><button class="btn" data-del="${d.del}" data-ok>삭제</button></div>`);$('#dlg').close();if(LIVE){const {error}=await sb.from('posts').delete().eq('id',d.del);if(error)return toast('삭제하지 못했어요')}S.posts=S.posts.filter(p=>p.id!=d.del);save();toast('글을 삭제했어요');if(route()[0]=='p'){go(postPath(p));return}}
-else if('more' in d)lim+=15;else if('clear' in d)bq='';else if(d.cat){go(roomPath(route()[1],d.cat));return}else if(d.sort)sort=d.sort;else if(d.tdel){S.todo.splice(+d.tdel,1);saveTodosRemote()}else return;
+else if('more' in d)lim+=15;else if('clear' in d)bq='';else if(d.sort)sort=d.sort;else if(d.tdel){S.todo.splice(+d.tdel,1);saveTodosRemote()}else return;
 save();draw()});
 
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='subjectFilter'){go(roomPath('grade',t.value));return}
+document.addEventListener('change',e=>{const t=e.target;
 if(t.name==='level'&&t.form?.id==='wf'){
  $('#levelInputs').innerHTML=levelInputs(t.value);return}
 if(t.id=='bsort'){bs=t.value;draw();return}
