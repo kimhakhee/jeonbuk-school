@@ -219,7 +219,7 @@ body.landing{--bg:#f6f6f7;--ink:#23232b;--line:#e4e4e7;--sub:#64646c;background:
 .subgrades{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-3px 0 16px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .subgrades .chips{margin:0;gap:5px}.subgrades select{border:1px solid var(--line);border-radius:16px;background:white;padding:7px 12px;color:inherit}
 .boardpane .subgrades .chips .on{background:var(--rose-d);border-color:var(--rose-d)}
-.boardpane .bm .tag{max-width:none}.post .row{flex-wrap:wrap}.post .tag{white-space:normal}
+.boardpane .bm .tag{max-width:45%;white-space:normal;overflow-wrap:anywhere}.post .row{flex-wrap:wrap}.post .tag{white-space:normal}
 @media(max-width:1190px){.boardpane .bl:not(.pn)>a:has(.bm .tag){flex-wrap:wrap}.boardpane .bm .tag{max-width:100%}}
 </style>
 </head>
@@ -264,32 +264,38 @@ let setPass=['recovery','signup','magiclink'].includes(linkType), mode='login', 
 const sb=LIVE&&window.supabase?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
 const REG=['전주','군산','익산','정읍','남원','김제','완주','진안','무주','장수','임실','순창','고창','부안'];
 const subjects=['국어','수학','영어','사회','역사','도덕·윤리','과학','기술·가정','정보','체육','음악','미술','한문','제2외국어','진로','기타 교과'];
-const secondary=['1학년','2학년','3학년','특수',...subjects];
+const secondary=[...subjects,'특수'];
 const levels={'유치원':['만 3세','만 4세','만 5세','혼합반','특수'],'초등학교':['1학년','2학년','3학년','4학년','5학년','6학년','전담','특수'],'중학교':secondary,'고등학교':secondary};
 const levelNames=Object.keys(levels);
 const levelOf=c=>levelNames.find(n=>c===n||c.startsWith(n+' · '));
 const gradeKey=c=>/^(?:[1-6]학년|전담·특수)$/.test(c)?'초등학교 · '+c:c;
-const matchCategory=p=>filt==='전체'||(p.b==='grade'?(gradeKey(p.k)===filt||levelOf(gradeKey(p.k))===filt):p.k===filt);
+const matchCategory=p=>filt==='전체'||(p.b==='grade'?(gradeKey(p.k).split(' · ').slice(0,2).join(' · ')===filt||levelOf(gradeKey(p.k))===filt):p.k===filt);
 function subOptions(n,selected){
 const item=c=>`<option value="${n} · ${c}" ${selected===n+' · '+c?'selected':''}>${c}</option>`;
-return levels[n]===secondary?`<optgroup label="학년·담당">${secondary.slice(0,4).map(item).join('')}</optgroup><optgroup label="교과별">${subjects.map(item).join('')}</optgroup>`:levels[n].map(item).join('')+(selected==='초등학교 · 전담·특수'?item('전담·특수'):'')
+return levels[n].map(item).join('')+(selected==='초등학교 · 전담·특수'?item('전담·특수'):'')
+}
+function levelInputs(n,selected=''){
+const key=selected.split(' · ').slice(0,2).join(' · '),extra=selected.split(' · ').slice(2).join(' · ');
+const label=n==='유치원'?'연령·학급':n==='초등학교'?'학년·담당':n?'교과·특수':'세부 분류';
+const other=n==='초등학교'?`<label>교과 (선택)<input class="field" name="extra" maxlength="10" list="elemSubjects" placeholder="예: 국어, 수학, 통합교과" value="${E(extra)}"></label><datalist id="elemSubjects">${opts(['국어','수학','사회','과학','영어','도덕','실과','체육','음악','미술','통합교과','창체'])}</datalist>`:
+levels[n]===secondary?`<label>대상 학년<select class="field" name="extra">${opts(['전 학년','1학년','2학년','3학년'],extra)}</select></label>`:'';
+return `<label>${label}<select class="field" name="k" required ${n?'':'disabled'}><option value="">${label} 선택</option>${n?subOptions(n,key):''}</select></label>${other}`
 }
 function gradeFields(board,cat){
 if(board!=='grade')return `<label>분류<select class="field" name="k">${opts(B[board].cat,cat)}</select></label>`;
 const selected=gradeKey(cat||''),n=levelOf(selected);
-return `<label>학교급<select class="field" name="level" required><option value="">학교급 선택</option>${opts(levelNames,n)}</select></label>
-<label>세부 분류<select class="field" name="k" required ${n?'':'disabled'}><option value="">세부 분류 선택</option>${n?subOptions(n,selected):''}</select></label>`
+return `<label>학교급<select class="field" name="level" required><option value="">학교급 선택</option>${opts(levelNames,n)}</select></label><div id="levelInputs">${levelInputs(n,selected)}</div>`
 }
 function gradeFilters(){
 const n=levelOf(filt),legacy=visible().some(p=>p.b==='grade'&&p.k==='전담·특수');
 let html=chips(['전체',...levelNames].map(c=>[c,c]),n||filt,'cat');
 if(!n)return html;
-const items=levels[n]===secondary?secondary.slice(0,4):[...levels[n],...(legacy&&n==='초등학교'?['전담·특수']:[])];
+const items=levels[n]===secondary?['특수']:[...levels[n],...(legacy&&n==='초등학교'?['전담·특수']:[])];
 return html+`<div class="subgrades">${chips([[n,'전체'],...items.map(c=>[n+' · '+c,c])],filt,'cat')}${levels[n]===secondary?`<select id="subjectFilter" aria-label="교과별"><option value="${n}">교과별</option>${subjects.map(c=>`<option value="${n} · ${c}" ${filt===n+' · '+c?'selected':''}>${c}</option>`).join('')}</select>`:''}</div>`
 }
 const B={
 talk:{n:'도란도란',d:'오늘 있었던 일, 편하게 나눠요',c:0,cat:['일상','고민','칭찬','정보']},
-grade:{n:'우리 학교급',d:'학교급을 선택한 뒤 학년이나 담당 분야를 골라 주세요.',c:1,cat:levelNames},
+grade:{n:'우리 학교급',d:'유치원은 연령·학급별, 초등은 학년별, 중·고등은 교과별로 이야기를 나눠요.',c:1,cat:levelNames},
 work:{n:'업무가방',d:'맡은 업무의 요령과 서식을 모아요',c:2,cat:['교무','연구','생활','정보','방과후·돌봄','행사']},
 qna:{n:'묻고 답하기',d:'혼자 고민하지 말고 물어보세요',c:3,cat:['학급운영','학부모 상담','수업','나이스','복무·인사']},
 files:{n:'자료실',d:'수업과 학급에 쓰는 자료를 공유해요',c:4,cat:['국어','수학','사회','과학','예체능','창체','학급경영']},
@@ -383,7 +389,7 @@ function post(p,full,inline=false){return `<article class="card post"><div class
 ${p.t?`<h3>${full?E(p.t):`<a href="#/p/${p.id}">${E(p.t)}</a>`}</h3>`:''}${full?`<div class="txt">${L(p.x)}</div>${p.u?att(p.u):''}`:`<a class="txt clip" href="#/p/${p.id}" data-row>${E(p.x)}</a>`}
 <div class="act"><button data-like="${p.id}" class="${p.me?'on':''}" aria-pressed="${!!p.me}" aria-label="공감 ${p.l}">${I('heart')}${p.l}</button><a href="#/p/${p.id}" aria-label="댓글 ${p.cm.length}개 보기">${I('talk')}${p.cm.length}</a>${p.own?`<button data-edit="${p.id}">수정</button>`:''}${p.own||isAdmin()?`<button data-del="${p.id}">삭제</button>`:''}${!p.own&&!p.no?`<button data-report="post" data-tid="${p.id}">신고</button>`:''}<button class="end ${p.sc?'on':''}" data-scrap="${p.id}" aria-pressed="${!!p.sc}" aria-label="스크랩">${I('mark')}</button></div>${inline?replyBox(p):''}</article>`}
 const rowp=p=>`<a href="#/p/${p.id}" data-row class="${p.no?'no':''}"><div class="tt"><b>${p.hid?'[숨김] ':''}${E(p.t||p.x)}</b>${p.u?I('link'):''}${p.cm.length?`<i aria-label="댓글 ${p.cm.length}개">${p.cm.length}</i>`:''}</div><div class="bm"><span class="tag c${p.no?2:B[p.b].c}">${E(p.b==='grade'?gradeKey(p.k):p.k)}</span>${p.l?`<span class="lk" aria-label="공감 ${p.l}">${I('heart')}${p.l}</span>`:''}${av(p.a)}<span class="nm">${E(p.a)}</span><span>${day(p.ts)}</span>${p.ex&&!p.no?'<span>예시</span>':''}</div></a>`;
-const inB=k=>visible().filter(p=>p.b==k&&!p.no&&matchCategory(p)&&(p.t+' '+p.x+' '+p.a).toLowerCase().includes(bq.toLowerCase())).sort((x,y)=>bs=='hot'?y.l-x.l:bs=='cm'?y.cm.length-x.cm.length:y.ts-x.ts);
+const inB=k=>visible().filter(p=>p.b==k&&!p.no&&matchCategory(p)&&(p.t+' '+p.x+' '+p.a+' '+p.k).toLowerCase().includes(bq.toLowerCase())).sort((x,y)=>bs=='hot'?y.l-x.l:bs=='cm'?y.cm.length-x.cm.length:y.ts-x.ts);
 const list=(a,m)=>a.length?a.map(p=>post(p)).join(''):`<div class="card empty"><p>${m}</p></div>`;
 const head=(t,d)=>`<div class="ph"><h1>${t}</h1><p>${d}</p></div>`;
 const chips=(a,cur,k)=>`<div class="chips">${a.map(c=>`<button data-${k}="${c[0]}" aria-pressed="${c[0]==cur}" class="${c[0]==cur?'on':''}">${c[1]}</button>`).join('')}</div>`;
@@ -574,9 +580,7 @@ save();draw()});
 
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='subjectFilter'){filt=t.value;lim=15;draw();return}
 if(t.name==='level'&&t.form?.id==='wf'){
- const select=t.form.elements.k;
- select.disabled=!t.value;
- select.innerHTML='<option value="">세부 분류 선택</option>'+(t.value?subOptions(t.value,''):'');return}
+ $('#levelInputs').innerHTML=levelInputs(t.value);return}
 if(t.id=='bsort'){bs=t.value;draw();return}
 if(t.dataset.todo){S.todo[t.dataset.todo].d=t.checked?1:0;save();saveTodosRemote()}
 if(t.name=='b'&&t.form&&t.form.getAttribute('id')=='wf'){$('#categoryFields').innerHTML=gradeFields(t.value,'');t.form.t.required=t.value!='talk'}});
@@ -638,7 +642,7 @@ if(fid=='cf'){if(f.dataset.busy)return;f.dataset.busy='1';if(LIVE){const {error}
 if(fid=='tf'){S.todo.push({x:v.x,d:0});saveTodosRemote()}
 if(fid=='cmf'){if(f.dataset.busy)return;f.dataset.busy='1';const p=S.posts.find(q=>q.id==f.dataset.id);if(!p)return;if(LIVE){const {error}=await sb.from('comments').insert({post_id:p.id,author_id:authState.user.id,author_name:S.me.a,body:v.x});if(error){delete f.dataset.busy;return toast('댓글을 등록하지 못했어요')}f.reset();await loadRemote()}else p.cm.push({id:'c'+Date.now(),a:S.me.a,x:v.x,ts:Date.now(),own:1})}
 if(fid=='cmef'){const p=S.posts.find(q=>q.id==f.dataset.id),c=p&&p.cm[+f.dataset.ci];if(!c||!c.own)return;if(LIVE){const {error}=await sb.from('comments').update({body:v.x,is_edited:true}).eq('id',c.id);if(error)return toast('댓글을 수정하지 못했어요');await loadRemote()}else{c.x=v.x;c.ed=1}$('#dlg').close();toast('댓글을 수정했어요')}
-if(fid=='wf'){if(v.b==='grade'&&!v.k)return toast('학교급과 세부 분류를 선택하세요.');delete v.level;if(v.b!='talk'&&!v.t)return toast('제목을 적어 주세요');if(v.u&&!validUrl(v.u))return toast('링크는 https:// 또는 http://로 시작해야 해요');const id=v.pid,no=isAdmin()&&v.b!='talk'&&fd.has('no')?1:0;delete v.pid;delete v.no;$('#dlg').close();
+if(fid=='wf'){if(v.b==='grade'&&!v.k)return toast('학교급과 세부 분류를 선택하세요.');if(v.b==='grade'&&v.extra){v.k+=' · '+v.extra;if([...v.k].length>24)return toast('교과 이름을 조금 더 짧게 입력하세요.')}delete v.extra;delete v.level;if(v.b!='talk'&&!v.t)return toast('제목을 적어 주세요');if(v.u&&!validUrl(v.u))return toast('링크는 https:// 또는 http://로 시작해야 해요');const id=v.pid,no=isAdmin()&&v.b!='talk'&&fd.has('no')?1:0;delete v.pid;delete v.no;$('#dlg').close();
 if(id){if(LIVE){const patch={board:v.b,category:v.k,title:v.t||'',body:v.x,link_url:v.u||''};if(isAdmin())patch.is_notice=Boolean(no);const {error}=await sb.from('posts').update(patch).eq('id',id);if(error)return toast('글을 수정하지 못했어요');await loadRemote()}else{const p=S.posts.find(q=>q.id==id);if(p)Object.assign(p,v,{no})}save();draw();toast('글을 수정했어요');return}
 if(LIVE){const {error}=await sb.from('posts').insert({author_id:authState.user.id,board:v.b,category:v.k,title:v.t||'',body:v.x,link_url:v.u||'',author_name:S.me.a,author_region:S.me.r,is_notice:Boolean(no)});if(error)return toast('글을 올리지 못했어요');await loadRemote()}else addLocal({...v,no});
 if(v.b==='talk'&&$('#cf'))$('#cf').reset();filt='전체';bq='';bs='new';sort='new';toast('글을 올렸어요');save();if(cur!='#/b/'+v.b){go('#/b/'+v.b);return}}
