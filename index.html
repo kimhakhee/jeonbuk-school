@@ -255,7 +255,6 @@ const sorted=a=>[...a].sort((x,y)=>sort=='hot'?y.l-x.l:y.ts-x.ts);
 
 function loginCard(){
 const login=mode==='login', join=mode==='join';
-if(LIVE)return setPass&&authState.user?'<section class="card gate">'+passwordForm()+'</section>':loginCard();
 return `<section class="card gate"><span class="badge">${I('lock')}전북 교직원 전용</span>
 <h1>${login?'전북스쿨 로그인':join?'웹메일 인증으로 가입하기':'비밀번호 설정·재설정'}</h1>
 <p class="meta">${login?'인증한 교육청 웹메일과 비밀번호를 입력해 주세요.':join?'교육청 웹메일로 받은 링크를 열어 인증한 뒤 비밀번호를 설정하세요.':'가입한 웹메일로 받은 링크를 열어 새 비밀번호를 설정하세요.'}</p>
@@ -279,6 +278,7 @@ if(authState.loading)return `<section class="card gate"><p class="meta">교사 �
 if(LIVE&&authState.user&&S.me.status!=='approved'){
 return `<section class="card gate"><span class="badge">${I('lock')}교사 인증 대기</span><h1>인증 상태를 확인하고 있어요</h1><p class="meta">${S.me.status==='blocked'?'이용이 제한된 계정이에요. 운영자에게 문의해 주세요.':'허용된 전북교육청 웹메일이 아니거나 관리자 확인 대기 중이에요. 승인 전에는 모든 글이 비공개로 보호됩니다.'}</p><div class="row" style="margin-top:18px"><button class="btn soft" data-logout>로그아웃</button></div></section>`}
 const doms=CFG.allowedDomains.map(d=>'@'+d).join(', ');
+if(LIVE)return setPass&&authState.user?'<section class="card gate">'+passwordForm()+'</section>':loginCard();
 return `<section class="card gate"><span class="badge">${I('lock')}전북 교직원 전용 · 전체 비공개</span><h1>전북 선생님을 위한 공간이에요</h1><p class="meta">JB메신저에서 바로 열 수 있는 전북교육청 웹메일(<b>${E(doms)}</b>)로 가입·로그인합니다. 외부인 보호를 위해 로그인 전에는 글 목록과 본문이 모두 비공개예요.</p>
 <form id="af" style="margin-top:18px"><label>전북교육청 웹메일<input class="field" style="margin-top:6px" name="email" type="email" required placeholder="아이디@${E(CFG.allowedDomains[0]||'jbedu.kr')}" value="${E(authState.email)}"></label><button class="btn" style="width:100%;margin-top:12px" ${authState.busy?'disabled':''}>${authState.otpSent?'인증 메일 다시 받기':'인증 메일 받기'}</button></form>
 ${authState.otpSent?`<form id="of" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><label>메일로 받은 인증번호 (또는 메일 속 로그인 링크 클릭)<input class="field" style="margin-top:6px" name="token" inputmode="numeric" maxlength="10" required placeholder="6자리 인증번호 입력"></label><button class="btn" style="width:100%;margin-top:10px" ${authState.busy?'disabled':''}>인증하고 입장하기</button></form>`:''}
