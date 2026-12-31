@@ -12,7 +12,7 @@
 ## 바꾸지 말 것
 
 - 6개 핵심 게시판(`talk`, `grade`, `work`, `qna`, `files`, `meet`)과 모바일 하단 메뉴 5칸
-- 새 주제는 메뉴를 늘리지 말고 게시판 분류(`B`의 `cat` 또는 `levels`)로 추가
+- 새 주제는 메뉴를 늘리지 말고 게시판 분류(`B`의 `cat` 또는 `levels`, `library`)로 추가
 - 인디스쿨의 로고, 고유 메뉴 이름, 이미지는 가져오지 않기
 - 모든 사용자 문자열은 `E()`로 XSS 이스케이프하고 링크는 `http(s)://`만 허용
 
@@ -20,35 +20,17 @@
 
 - `config.js`: `window.JBSCHOOL_CONFIG` (`supabaseUrl`, `supabaseAnonKey`, `allowedDomains`, `operatorEmail`). URL·키가 비어 있으면 로컬 `localStorage` 체험 모드로, 채워져 있으면 Supabase 실서비스 모드(`LIVE`)로 동작
 - `index.html`: 화면·라우팅·Supabase DB/Auth/Storage 연동 일체
-  - `isLocked()` / `gateView()`: 비로그인·미승인·비밀번호 초기 설정(`setPass`) 중에는 전체 화면을 잠그고 메뉴·검색·벨을 숨김. 만료 링크(`#error_code=otp_expired`) 한국어 안내, `#access_token` 주소창 자동 정리, 메일 재발송 60초 쿨다운 포함
-  - `posts_feed` / `comments_feed` 연동: 전체 테이블 일괄 로드(기존 게시글 300개·댓글 1,000개 잘림 한계)를 제거하고 공지 분리 로드 + 페이지네이션(`PAGE_SIZE = 60` + 서버 `더 보기`) + 게시판별·검색어별·스크랩별 서버 보강 조회 + 상세 화면(`#/p/<id>`) 진입 시 해당 게시글 전체 댓글 개별 조회 적용
-  - 모바일 UX (`<900px`): 하단 탭(`우리 학교급`, `업무가방`, `메뉴`) 클릭 시 본문 스크롤을 깨뜨리지 않는 고정 바텀시트 서랍(`.channels.expanded` + `#sheetBg` + 3열 칩 그리드) 토글, 모바일 상단 접이식 `나의 할 일`(`#mTodo`) 제공
-  - 첨부파일(`attachments` 버킷): 글당 최대 5개·파일당 15MB(`hwp·hwpx·pdf·오피스·이미지·zip·txt`), 서명 URL(`createSignedUrls` / 원본 한글 파일명 `download`)로 미리보기·다운로드
-  - 익명(`is_anon`), 1단계 대댓글(`parent_id`), 상단 알림 벨(`notifications`), 관리자 화면(`#/admin`: 대기·차단 회원 이메일 조회, 신고 해결·카운트 초기화, 숨김 게시글·댓글 관리)
-- `supabase/schema.sql`: PostgreSQL 스키마 + `app_private` 보안 함수·트리거 + `security_invoker = true` 뷰(`posts_feed`, `comments_feed`, `admin_pending_users`) + `notifications` + `storage.buckets` / `storage.objects` RLS
+  - `isLocked()` / `gateView()`: 비로그인·미승인·비밀번호 초기 설정(`setPass`) 중에는 전체 화면을 잠그고 메뉴·검색·벨을 숨김. 만료 링크(`#error_code=otp_expired`) 한국어 안내, `#access_token` 주소창 자동 정리, 메일 재발송 60초 쿨다운, 선택형 아이디 저장 포함
+  - `posts_feed` / `comments_feed` 연동: 공지 분리 로드 + 분류별·정렬별 서버 페이지네이션(`ensurePage`, `PAGE_SIZE = 60`) + 통합·파일명·태그·출처 서버 검색(`ilike`) + 상세 화면(`#/p/<id>`) 전체 댓글 개별 조회 적용
+  - 모바일 UX (`<900px`): 하단 탭(`우리 학교급`, `업무가방`, `메뉴`) 클릭 시 고정 바텀시트 서랍(`.channels.expanded` + `#sheetBg` + 3열 칩 그리드) 토글, 모바일 상단 접이식 `나의 할 일`(`#mTodo`) 제공
+  - 게시판 심화 기능: 즐겨찾기(`★`), 기기별 초안 자동저장(`draftBar`), Q&A 답변 채택(`해결 완료`), 자료실 대상 학년·파일 형식 필터, 본문 굵게(`**`)·형광펜(`==`) 서식
+  - 첨부파일 및 프로필 아이콘(`attachments` 버킷): 글당 최대 5개·파일당 15MB, 프로필 아이콘 50KB 이하 WebP 자동 압축(`profiles.has_icon` 및 `posts_feed.author_icon`으로 불필요한 원본 테이블/Storage 조회 없이 렌더링)
+  - 별명 및 익명 제보 정책: 신규 글·댓글은 고유 별명(기본값 `전북쌤` 불가, 설정 후 30일 고정, 관리자 예외 허용)으로 작성하며 기존 익명 글·댓글은 익명 유지. 민감한 제보는 외부 Google 설문 `익명 제보함`으로 분리
+- `supabase/schema.sql` & `supabase/named-only.sql`: 전체 PostgreSQL/Storage 스키마 + `app_private` 보안 함수·트리거(`PUBLIC/anon/authenticated` 내부 함수 실행 권한 회수 완료)
+- `check-boards.cjs`: 게시판 분류·별명 규칙·초안·필터·Q&A 해결 회귀 검증 스크립트
 
 ## 색
 
 배경 `#fffafa` (라운지 `#f6f6f7`), 글자 `#43343a`, 강조 `#bf4762`, 진한 강조 `#a63a53`, 연분홍 `#fdebee`, 세이지 `#e6f0e8`, 살구 `#ffeedd`, 라일락 `#efeaf8`, 하늘 `#e5f1f7`
 
-## 단계별 진행 현황
-
-- **1단계 (완료):** 정적 화면 결함 수정 및 XSS·표준 링크 정비
-- **2단계 (완료):** Supabase DB·RLS 전 테이블 잠금, 전북교육청 웹메일 인증 + 비밀번호 로그인, 데스크톱 3단 라운지 및 유·초·중·고 학교급 확장
-- **3단계 (완료):** 페이지네이션·개별 댓글 조회(1,000개 잘림 해소), 모바일 바텀시트·상단 할 일 바, 15MB 비공개 파일·사진 첨부(Storage), 익명 작성 마스킹 뷰, 1단계 대댓글, 실시간 알림 벨, 관리자 신고 해결·댓글 관리, 운영 초기 공지글 시드
-- **남은 외부 설정 (운영자 직접 진행):** 대량 가입 오픈 전 Supabase Dashboard → `Authentication` → `Emails (SMTP Settings)`에서 Custom SMTP(Resend 등) 연결 및 `URL Configuration`에 GitHub Pages 주소 확인
-
 **주의:** 관리자용 비밀 키(`secret` / `service_role`)와 SMTP 비밀번호는 절대 프론트엔드 파일(`config.js`, `index.html`)이나 GitHub 저장소에 올리지 말 것.
-
-## 게시판 1~4단계 반영 기록 (d86ad52)
-
-- 기존 스키마 유지. 본문 끝의 [전북스쿨 정보] 아래에 대상, 출처, 태그, 해결 정보를 저장한다. 기존 글 일괄 변환 없음. 본문과 부가 정보 합계 5000자. 해결은 작성자만 변경하며 선택 댓글 ID 또는 완료를 기록한다.
-- 초안, 즐겨찾기, 관심 학급·지역, 목록 개수는 브라우저의 계정별 저장소 사용. 첨부파일은 초안에 포함하지 않는다. 공용 기기에서는 초안을 삭제한다. 관심 지역 기본값은 근무 지역이다.
-- 검색은 인증된 사용자가 읽을 수 있는 글에서 수행한다. 파일명은 표시 이름 기준이다. 검색 결과 부족 시 한 번에 최대 5묶음까지 추가 조회하므로 대량 자료는 더 보기를 사용한다. 향후 데이터가 늘면 서버 전용 검색과 별도 메타데이터 컬럼을 검토한다.
-- 저장소 루트에서 node check-boards.cjs 로 가상 자료를 검사한다. 실제 GitHub Pages에서 즐겨찾기 재접속, 초안 복원, 시험 첨부 글과 학년 필터, 태그 이동, 답변 선택·해결 취소 확인 후 시험 글 삭제. 타 계정 및 실물 모바일 기기 검증은 별도 진행이 필요하다.
-
-## 별명 및 익명 제보
-
-- schema.sql 설치 후 supabase/named-only.sql을 실행한다. 운영 서버 적용 완료. 기존 익명 글·댓글은 수정해도 익명 유지. 별명 최초 설정 또는 변경 후 30일 제한. 이미 등록된 회원은 적용 후 첫 변경부터 계산한다.
-- 제보 링크만 공개한다. 설문 편집 및 응답 시트 링크는 저장소에 올리지 않는다. Google 설문 이메일 수집과 요약 공개는 끈다. 링크를 아는 누구나 제출할 수 있다.
-- 로그인 성공 시 사용자가 선택한 경우에만 브라우저에 이메일을 기억한다. 체크 해제 즉시 지운다.

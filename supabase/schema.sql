@@ -37,6 +37,8 @@ create table if not exists public.profiles (
   role text not null default 'member' check (role in ('member','admin')),
   status text not null default 'pending' check (status in ('pending','approved','blocked')),
   onboarded boolean not null default false,
+  nickname_changed_at timestamptz,
+  has_icon boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -777,7 +779,96 @@ create policy "notifications_delete" on public.notifications
   using ((select app_private.is_approved_teacher()) and user_id = (select auth.uid()));
 
 -- ============================================================================
--- 13. 익명 마스킹·작성자 UUID 비노출 뷰 (security_invoker = true)
+-- 13. 고정 별명제(30일 쿨다운·기본 '전북쌤' 금지·관리자 예외) 및 신규 익명 차단 트리거
+-- ============================================================================
+create or replace function app_private.good_name(n text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select n ~ '^[가-힣A-Za-z0-9]{2,12}$'
+     and n ~ '[가-힣A-Za-z]'
+     and n !~ '^[iIlLoO01]+$'
+     and lower(n) !~ '(.)\1\1\1|(..)\2\2'
+     and n not in ('전북쌤','익명쌤','관리자','운영자','전북스쿨');
+$$;
+
+create or replace function app_private.name_policy()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_is_admin boolean := coalesce((select app_private.is_admin()), false);
+begin
+  if new.nickname is distinct from old.nickname or (new.onboarded and not old.onboarded) then
+    if not app_private.good_name(new.nickname) then
+      raise exception 'bad_nickname';
+    end if;
+    if new.nickname is distinct from old.nickname
+       and not v_is_admin
+       and old.nickname_changed_at > now() - interval '30 days' then
+      raise exception 'nickname_cooldown';
+    end if;
+    if new.nickname is distinct from old.nickname or old.nickname_changed_at is null then
+      new.nickname_changed_at := now();
+    else
+      new.nickname_changed_at := old.nickname_changed_at;
+    end if;
+  else
+    new.nickname_changed_at := old.nickname_changed_at;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_name_policy on public.profiles;
+create trigger trg_name_policy
+before update on public.profiles
+for each row execute function app_private.name_policy();
+
+create or replace function app_private.named_only()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    if new.is_anon then
+      raise exception 'anonymous_disabled';
+    end if;
+    if (select auth.uid()) is not null and not exists (
+      select 1 from public.profiles
+      where id = new.author_id and app_private.good_name(nickname)
+    ) then
+      raise exception 'bad_nickname';
+    end if;
+  elsif new.is_anon is distinct from old.is_anon then
+    raise exception 'anonymous_locked';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_named_only on public.posts;
+create trigger trg_named_only
+before insert or update on public.posts
+for each row execute function app_private.named_only();
+
+drop trigger if exists trg_named_only on public.comments;
+create trigger trg_named_only
+before insert or update on public.comments
+for each row execute function app_private.named_only();
+
+revoke execute on function app_private.good_name(text) from public, anon, authenticated;
+revoke execute on function app_private.name_policy() from public, anon, authenticated;
+revoke execute on function app_private.named_only() from public, anon, authenticated;
+
+-- ============================================================================
+-- 14. 익명 마스킹·작성자 UUID 비노출·프로필 아이콘·파일명 검색 뷰 (security_invoker = true)
 -- ============================================================================
 create or replace view public.posts_feed
 with (security_invoker = true)
@@ -801,8 +892,14 @@ select
   p.report_count,
   p.created_at,
   p.updated_at,
-  (p.author_id = (select auth.uid())) as is_own
-from public.posts p;
+  (p.author_id = (select auth.uid())) as is_own,
+  case when not p.is_anon and coalesce(pr.has_icon, false) then (p.author_id::text || '/profile-icon.webp') else null end as author_icon,
+  case when p.is_anon then '' else coalesce((
+    select string_agg(coalesce(elem->>'name', ''), ' ')
+    from jsonb_array_elements(p.attachments) elem
+  ), '') end as file_names
+from public.posts p
+left join public.profiles pr on pr.id = p.author_id;
 
 create or replace view public.comments_feed
 with (security_invoker = true)
@@ -819,8 +916,10 @@ select
   c.report_count,
   c.created_at,
   c.updated_at,
-  (c.author_id = (select auth.uid())) as is_own
-from public.comments c;
+  (c.author_id = (select auth.uid())) as is_own,
+  case when not c.is_anon and coalesce(pr.has_icon, false) then (c.author_id::text || '/profile-icon.webp') else null end as author_icon
+from public.comments c
+left join public.profiles pr on pr.id = c.author_id;
 
 create or replace view public.admin_pending_users
 with (security_invoker = true)
