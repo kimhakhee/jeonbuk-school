@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert/strict');
 const js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 const m=new Map(),localStorage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
-const window={},location={hash:'#/b/files/초등'},addEventListener=()=>{},document={addEventListener,querySelector:()=>({addEventListener,showModal(){}})};
+const window={},location={hash:'#/b/files/초등'},addEventListener=()=>{},document={addEventListener,querySelector:()=>({elements:{},addEventListener,showModal(){}})};
 eval(js.slice(0,js.indexOf("addEventListener('popstate'"))+`
 assert(validNick('우리쌤'));assert(!validNick('전북쌤'));assert(!validNick('IlIl01'));assert(!validNick('가가가가'));assert(!validNick('학교학교학교'));
 assert(!loginCard().includes('name="remember" checked'));
@@ -10,12 +10,22 @@ rememberEmail('');initRemember();assert(!loginCard().includes('example@jbedu.kr'
 assert(!home().includes('name="anon"'));assert(channelNav('talk').includes('익명 제보함'));
 assert(mTodoBar().includes('생활기록부 한 번 더 살펴보기'));
 assert.deepEqual(B.grade.rooms,['유치원','초등','중등','고등']);
-assert.deepEqual(B.files.rooms,['유치원','초등','중등','고등','행정']);
+assert.deepEqual(B.files.rooms,['유치원','초등','중등','고등']);
 assert.equal(normSchool('초등학교 · 3학년').room,'초등');
 assert.equal(normSchool('초등학교 · 3학년').sub,'3학년');
 assert.equal(normFiles('국어').room,'초등');
 assert.equal(normFiles('업무·서식').room,'행정');
-draw=()=>{};dlg=x=>html=x;let html='';
+draw=()=>{};openWriter=x=>html=x;let html='';
+assert(!home().includes('data-filt='));assert(!home().includes('글 말머리'));
+for(const lv of ['중등','고등'])assert(!SUB_TAGS[lv].some(x=>x.endsWith('학년')));
+write('talk');assert(!html.includes('name="k"'));assert(html.includes('미리보기'));
+for(const boardId of ['qna','meet']){write(boardId);assert(!html.includes('name="no"'));assert(!html.includes('name="noAll"'))}
+
+const oldRole=S.me.role;S.me.role='admin';
+for(const b of ['qna','meet']){write(b);assert(html.includes('name="no"'));assert(html.includes('name="noAll"'))}
+S.me.role=oldRole;
+assert.equal(displayCat('talk','고민'),'도란도란');
+assert.equal(displayCat('grade','중등 · 2학년'),'중등');
 for(const k of ['grade','files']){
   for(const rm of B[k].rooms){
     cur=roomPath(k,rm);filt=roomChoice();assert.equal(filt,rm);

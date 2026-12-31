@@ -325,6 +325,20 @@ footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
   .card{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#wf{min-width:0;padding:0 1px 26px}
+#wf .field{max-width:100%}
+#wf label:not(.chk){display:block;margin:14px 0 6px;font-weight:600}
+#wf .paper{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+#wf .editTabs{display:flex;gap:18px;border-bottom:1px solid var(--line);padding:0 18px}
+#wf .editTabs button{padding:12px 2px;color:var(--sub);border-bottom:3px solid transparent}
+#wf .editTabs [aria-pressed=true]{color:var(--rose);border-color:currentColor;font-weight:700}
+#wf .paper textarea,#textPreview{width:100%;min-height:clamp(240px,35vh,450px);padding:18px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;border:0;display:block;font:inherit;line-height:1.75}
+#wf .paper:focus-within{border-color:var(--rose)}
+#wf .wfActions{display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:14px 0;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:3}
+#wf .wfActions .btn{min-width:88px}
+#wf [hidden]{display:none!important}
+@media(max-width:899px){#wf .wfActions{bottom:calc(58px + env(safe-area-inset-bottom));background:#fff;padding:10px;border-radius:12px}}
 </style>
 </head>
 <body>
@@ -383,23 +397,23 @@ const ALLOWED_EXT=['jpg','jpeg','png','webp','gif','pdf','hwp','hwpx','doc','doc
 const IMG_EXT=['jpg','jpeg','png','webp','gif'];
 const REG=['전주','군산','익산','정읍','남원','김제','완주','진안','무주','장수','임실','순창','고창','부안'];
 const SCHOOLS=['유치원','초등','중등','고등'];
-const FILE_ROOMS=[...SCHOOLS,'행정'];
+const FILE_ROOMS=[...SCHOOLS];
 const SUB_TAGS={
   '유치원':['만 3세','만 4세','만 5세','혼합반','비교과·특수'],
   '초등':['1학년','2학년','3학년','4학년','5학년','6학년','전담·비교과','특수'],
-  '중등':['1학년','2학년','3학년','국어','영어','수학','사회·역사','과학·정보','예체능·기타','비교과·특수'],
-  '고등':['1학년','2학년','3학년','국어','영어','수학','사회·탐구','과학·정보','예체능·진로','비교과·특수'],
-  '행정':['학급경영','공문·기획','에듀파인·예산','나이스','연수·기타']
+  '중등':['국어','영어','수학','사회·역사','과학·정보','예체능·기타','비교과·특수'],
+  '고등':['국어','영어','수학','사회·탐구','과학·정보','예체능·진로','비교과·특수'],
+
 };
 const legacyElemFiles=['국어','수학','사회','과학','영어','도덕','실과','예체능','창체','초등교과'];
 const legacyAdminFiles=['학급경영','업무·서식','연수·정보'];
 
 const B={
-  talk:{n:'도란도란',d:'오늘 교실 이야기와 가벼운 안부를 나눠요',c:0,rooms:[],cat:['일상','고민','칭찬','정보']},
+  talk:{n:'도란도란',d:'오늘 교실 이야기와 가벼운 안부를 나눠요',c:0,rooms:[],cat:[]},
   grade:{n:'우리 학교급',d:'유치원·초등·중등·고등 학교급별로 수업과 학급 이야기를 나눠요',c:1,rooms:SCHOOLS,cat:SCHOOLS},
   work:{n:'업무가방',d:'맡은 학교 업무의 요령과 실무 팁을 모아요',c:2,rooms:[],cat:['교무','연구','생활','정보','에듀파인·예산','방과후·돌봄','행사']},
   qna:{n:'묻고 답하기',d:'수업·상담·행정·복무 고민을 동료 선생님께 물어보세요',c:3,rooms:[],cat:['학급운영','학부모 상담','수업','나이스','복무·인사']},
-  files:{n:'자료실',d:'학교급별 수업 자료와 학급·행정 서식을 공유해요',c:4,rooms:FILE_ROOMS,cat:FILE_ROOMS},
+  files:{n:'자료실',d:'학교급별 수업 자료와 학급 운영 자료를 공유해요',c:4,rooms:FILE_ROOMS,cat:FILE_ROOMS},
   meet:{n:'지역 모임',d:'전북 14개 시군 선생님의 연구회·취미 모임을 만나요',c:0,rooms:[],cat:REG}
 };
 
@@ -421,10 +435,10 @@ function normSchool(raw=''){
   if(s==='초등'||s.startsWith('초등 · '))return {room:'초등',sub:s.slice(5).trim()};
   if(s==='초등학교'||s.startsWith('초등학교 · '))return {room:'초등',sub:s.slice(7).trim()};
   if(/^(?:[1-6]학년|전담|특수|전담·특수)$/.test(s))return {room:'초등',sub:s==='전담'?'전담·비교과':s};
-  if(s==='중등'||s.startsWith('중등 · '))return {room:'중등',sub:s.slice(5).trim()};
-  if(s==='중학교'||s.startsWith('중학교 · '))return {room:'중등',sub:s.slice(6).trim()};
-  if(s==='고등'||s.startsWith('고등 · '))return {room:'고등',sub:s.slice(5).trim()};
-  if(s==='고등학교'||s.startsWith('고등학교 · '))return {room:'고등',sub:s.slice(7).trim()};
+  if(s==='중등'||s.startsWith('중등 · '))return {room:'중등',sub:s.slice(5).trim().split(' · ').filter(t=>!['1학년','2학년','3학년'].includes(t)).join(' · ')};
+  if(s==='중학교'||s.startsWith('중학교 · '))return {room:'중등',sub:s.slice(6).trim().split(' · ').filter(t=>!['1학년','2학년','3학년'].includes(t)).join(' · ')};
+  if(s==='고등'||s.startsWith('고등 · '))return {room:'고등',sub:s.slice(5).trim().split(' · ').filter(t=>!['1학년','2학년','3학년'].includes(t)).join(' · ')};
+  if(s==='고등학교'||s.startsWith('고등학교 · '))return {room:'고등',sub:s.slice(7).trim().split(' · ').filter(t=>!['1학년','2학년','3학년'].includes(t)).join(' · ')};
   return {room:s,sub:''};
 }
 function normFiles(raw=''){
@@ -448,9 +462,11 @@ function postSubTag(b,cat){
   return cat||'';
 }
 function displayCat(b,cat){
+  if(b==='talk')return '도란도란';
   if(cat==='공지')return '공지';
   if(b==='grade'||b==='files'){
     const {room,sub}=b==='grade'?normSchool(cat):normFiles(cat);
+    if(room==='행정')return sub||'자료실';
     return sub?`${room} · ${sub}`:room||cat;
   }
   return cat;
@@ -661,10 +677,10 @@ function pack(m){
   return m.body+(parts.length?marker+parts.map(([k,v])=>k+': '+v).join('\n'):'');
 }
 function statusOf(p){return unpack(p.x).solved?'해결 완료':p.cc||p.cm?.length?'답변 있음':'답변 대기'}
-function rich(x){
+function rich(x,p){
   const m=unpack(x);
   const body=m.body.split(/(\*\*[^*\n]+\*\*|==[^=\n]+==)/g).map((s,i)=>i%2?(s.startsWith('*')?'<strong>'+E(s.slice(2,-2))+'</strong>':'<mark>'+E(s.slice(2,-2))+'</mark>'):L(s)).join('');
-  return body+(m.grade?'<div class="meta" style="margin-top:10px">대상 · '+E(m.grade)+'</div>':'')+(m.source?'<div class="meta" style="margin-top:4px">출처 · '+L(m.source)+'</div>':'');
+  return body+(m.grade&&!(p&&['중등','고등'].includes(postRoom(p.b,p.k)))?'<div class="meta" style="margin-top:10px">대상 · '+E(m.grade)+'</div>':'')+(m.source?'<div class="meta" style="margin-top:4px">출처 · '+L(m.source)+'</div>':'');
 }
 
 // Account-scoped browser preferences (favorites & quiet auto-drafts)
@@ -759,7 +775,7 @@ function gateView(){
 function matchesSearch(p,q){
   if(!q)return true;
   const files=(p.files||[]).map(f=>f.name).join(' ');
-  return [p.t,p.x,p.k,displayCat(p.b,p.k),p.a,p.r,files].join(' ').toLowerCase().includes(q.toLowerCase());
+  return [p.t,p.x,p.b==="talk"?"":p.k,displayCat(p.b,p.k),p.a,p.r,files].join(' ').toLowerCase().includes(q.toLowerCase());
 }
 function matchBoardItem(p,k){
   if(p.b!==k||p.no)return false;
@@ -783,8 +799,8 @@ function inB(k){
 
 function post(p,full,inline=false){
   const cc=typeof p.cc==='number'?p.cc:p.cm.length;
-  return `<article class="card post"><div class="row">${av(p.a,p.anon,p.icon)}<div><div class="who">${E(p.a)}</div><div class="meta">${E(p.r)} · ${ago(p.ts)}${p.ed?' · 수정됨':''}${p.ex?' · 예시':''}${p.hid?' · 숨김됨':''}</div></div><span class="tag c${B[p.b].c}" style="margin-left:auto">${B[p.b].n} · ${E(displayCat(p.b,p.k))}</span></div>
-  ${p.t?`<h3>${full?E(p.t):`<a href="#/p/${p.id}">${E(p.t)}</a>`}</h3>`:''}${full?`<div class="txt">${rich(p.x)}</div>${renderFiles(p,true)}${p.u?att(p.u):''}`:`<a class="txt clip" href="#/p/${p.id}" data-row>${E(unpack(p.x).body)}</a>${renderFiles(p,false)}`}
+  return `<article class="card post"><div class="row">${av(p.a,p.anon,p.icon)}<div><div class="who">${E(p.a)}</div><div class="meta">${E(p.r)} · ${ago(p.ts)}${p.ed?' · 수정됨':''}${p.ex?' · 예시':''}${p.hid?' · 숨김됨':''}</div></div><span class="tag c${B[p.b].c}" style="margin-left:auto">${p.b==="talk"?"":B[p.b].n+" · "}${E(displayCat(p.b,p.k))}</span></div>
+  ${p.t?`<h3>${full?E(p.t):`<a href="#/p/${p.id}">${E(p.t)}</a>`}</h3>`:''}${full?`<div class="txt">${rich(p.x,p)}</div>${renderFiles(p,true)}${p.u?att(p.u):''}`:`<a class="txt clip" href="#/p/${p.id}" data-row>${E(unpack(p.x).body)}</a>${renderFiles(p,false)}`}
   <div class="act"><button data-like="${p.id}" class="${p.me?'on':''}" aria-pressed="${!!p.me}" aria-label="공감 ${p.l}">${I('heart')}${p.l}</button><a href="#/p/${p.id}" aria-label="댓글 ${cc}개 보기">${I('talk')}${cc}</a>${p.own?`<button data-edit="${p.id}">수정</button>`:''}${p.own||isAdmin()?`<button data-del="${p.id}">삭제</button>`:''}${!p.own&&!p.no?`<button data-report="post" data-tid="${p.id}">신고</button>`:''}<button class="end ${p.sc?'on':''}" data-scrap="${p.id}" aria-pressed="${!!p.sc}" aria-label="스크랩">${I('mark')}</button></div>${inline?replyBox(p):''}</article>`;
 }
 function rowp(p){
@@ -826,7 +842,7 @@ function channelNav(active){
   <a href="#/b/meet" class="${active==='meet'?'here':''}">${I('meet')}지역 모임</a>
   <div class="ch-sep"></div>
   <a href="#/scrap" class="${active==='scrap'?'here':''}">${I('mark')}스크랩 보관함</a>
-  <a href="https://docs.google.com/forms/d/e/1FAIpQLScNXQwFVdQcfALlnvUCZHZAO250PuqP1oTWYA7BTblO6W7IQg/viewform" target="_blank" rel="noopener noreferrer" title="관리자만 확인하는 외부 설문지">${I('lock')}익명 제보함 ↗</a>
+  <a href="https://docs.google.com/forms/d/e/1FAIpQLScNXQwFVdQcfALlnvUCZHZAO250PuqP1oTWYA7BTblO6W7IQg/viewform" target="_blank" rel="noopener noreferrer" title="전북 학교 갑질·부당 지시 등 현장 문제 제보">${I('lock')}학교 현장 익명 제보함 ↗</a>
   ${isAdmin()?`<a href="#/admin" class="${active==='admin'?'here':''}">${I('lock')}관리자 관리</a>`:''}</nav>`;
 }
 function closeSheet(){
@@ -859,8 +875,8 @@ function boardAside(vp=visible().sort((a,b)=>b.ts-a.ts)){
 }
 
 function home(){
-  const vp=visible().sort((a,b)=>b.ts-a.ts),notices=vp.filter(p=>p.no&&(p.b==='talk'||p.k==='공지'));
-  const a=inB('talk'),cats=B.talk.cat;
+  const vp=visible().sort((a,b)=>b.ts-a.ts),notices=vp.filter(p=>p.no&&p.b==='talk');
+  const a=inB('talk');
   const canMore=a.length>lim||pageMore();
   const hasQuickDraft=Boolean(readPref(draftKey('talk',''),null)?.x);
   return `<div class="lounge">
@@ -870,11 +886,11 @@ function home(){
   <div class="phead"><div><h1>도란도란</h1><p>${B.talk.d}</p></div>${star('talk')}</div>
   ${notices.length?`<a class="bulletin" href="#/p/${notices[0].id}"><b>공지</b><span>${E(notices[0].t||notices[0].x)}</span><span class="meta">보기 →</span></a>`:''}
   <form class="card compose" id="cf"><div class="row">${av(S.me.a)}<textarea name="x" maxlength="1000" required aria-label="도란도란 글쓰기" placeholder="오늘 교실에서 어떤 일이 있었나요? 편하게 남겨 보세요."></textarea></div>
-  <div class="compose-foot"><select class="slim-sel" name="k" aria-label="글 말머리">${cats.map(x=>`<option ${x===filt?'selected':''}>${E(x)}</option>`).join('')}</select>
+  <div class="compose-foot">
   <button type="button" class="btn ghost sm" data-write="talk" aria-label="사진·파일 첨부하여 글쓰기">${I('clip')}사진·파일</button>
   ${hasQuickDraft?'<button type="button" class="meta" data-cleardraft="talk" style="padding:4px 6px">초안 지우기</button>':''}
   <button class="btn sm" style="margin-left:auto;padding:7px 16px;min-height:36px">올리기</button></div></form>
-  <div class="bar-filter"><div class="chips scroll"><button type="button" data-filt="전체" class="${filt==='전체'?'on':''}">전체</button>${cats.map(c=>`<button type="button" data-filt="${E(c)}" class="${filt===c?'on':''}">${E(c)}</button>`).join('')}</div>${sortToggle()}</div>
+  <div class="bar-filter">${sortToggle()}</div>
   ${a.slice(0,lim).map(p=>post(p,false,true)).join('')||`<div class="card empty"><p>${filt!=='전체'?'이 말머리에는 아직 글이 없어요.':'아직 글이 없어요. 첫 이야기를 들려주세요.'}</p></div>`}
   ${canMore?`<button class="btn soft" data-more style="width:100%">더 보기</button>`:''}
   </section>${boardAside(vp)}</div>`;
@@ -947,7 +963,7 @@ function detail(id){
   const ln=(q,t)=>q?`<a href="#/p/${q.id}"><span>${t}</span><b>${E(q.t||unpack(q.x).body)}</b></a>`:'';
   const backLabel=rm?`${b.n} · ${rm}`:b.n;
   const solved=unpack(p.x).solved;
-  const body=p.t?`<article class="card art"><div class="row sb"><span class="tag c${p.no?2:b.c}">${E(displayCat(p.b,p.k))}</span>${p.b==='qna'&&!p.no?`<span class="qna-badge ${solved?'done':'wait'}">${E(statusOf(p))}</span>`:''}</div><h1>${p.hid?'[숨김] ':''}${E(p.t)}</h1><div class="row">${av(p.a,p.anon,p.icon)}<div><div class="who">${E(p.a)}</div><div class="meta">${E(p.r)} · ${day(p.ts)}${p.ed?' · 수정됨':''}${p.ex?' · 예시':''}</div></div></div><div class="txt" style="white-space:pre-wrap">${rich(p.x)}</div>${renderFiles(p,true)}${p.u?att(p.u):''}
+  const body=p.t?`<article class="card art"><div class="row sb"><span class="tag c${p.no?2:b.c}">${E(displayCat(p.b,p.k))}</span>${p.b==='qna'&&!p.no?`<span class="qna-badge ${solved?'done':'wait'}">${E(statusOf(p))}</span>`:''}</div><h1>${p.hid?'[숨김] ':''}${E(p.t)}</h1><div class="row">${av(p.a,p.anon,p.icon)}<div><div class="who">${E(p.a)}</div><div class="meta">${E(p.r)} · ${day(p.ts)}${p.ed?' · 수정됨':''}${p.ex?' · 예시':''}</div></div></div><div class="txt" style="white-space:pre-wrap">${rich(p.x,p)}</div>${renderFiles(p,true)}${p.u?att(p.u):''}
   <div class="act" style="margin-top:14px">${p.b==='qna'&&!p.no&&p.own?`<button type="button" data-solve="${p.id}" data-answer="${solved?'':'완료'}">${solved?'해결 취소':'해결 완료로 표시'}</button>`:''}<button data-like="${p.id}" class="${p.me?'on':''}" aria-pressed="${!!p.me}">${I('heart')}공감 ${p.l}</button><button data-scrap="${p.id}" class="${p.sc?'on':''}" aria-pressed="${!!p.sc}">${I('mark')}스크랩</button>${!p.own&&!p.no?`<button data-report="post" data-tid="${p.id}">신고</button>`:''}${p.own?`<button class="end" data-edit="${p.id}">수정</button>`:''}${p.own||isAdmin()?`<button class="${p.own?'':'end'}" data-del="${p.id}">삭제</button>`:''}</div></article>`:post(p,1);
   const cms=p.cm.filter(c=>!c.hid||c.own||isAdmin());
   const topIds=new Set(cms.filter(c=>!c.parentId).map(c=>c.id));
@@ -983,7 +999,7 @@ function adminView(){
 
 let cur='#/';try{cur=!isAuthHash&&location.hash?location.hash:'#/'}catch(e){}
 function route(){return cur==='#/all'?['']:cur.slice(2).split('/')}
-function go(h){closeSheet();if(cur===h){if(h.startsWith('#/b/')){filt=roomChoice();subFilt='';lim=BATCH;draw();scrollTo(0,0)}return}cur=h;try{if(self===top)history.pushState(null,'',h)}catch(e){}show()}
+function go(h){closeSheet();if(cur===h){if(writer){writer=null;draw();return}if(h.startsWith('#/b/')){filt=roomChoice();subFilt='';lim=BATCH;draw();scrollTo(0,0)}return}cur=h;try{if(self===top)history.pushState(null,'',h)}catch(e){}show()}
 
 function updateBellUI(){
   const btn=$('#bellBtn');if(!btn)return;
@@ -1005,7 +1021,7 @@ function draw(){
   if(locked){closeSheet();globalSearch.innerHTML=''}
   updateBellUI();
   $('#footNote').textContent=LIVE?'전북교육청 웹메일 인증 교사에게만 공개됩니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
-  if(locked){$('#app').innerHTML=gateView();return}
+  if(locked){writer=null;$('#app').innerHTML=gateView();return}
 
   let [r,v]=route(),h='';
   if(r==='b'&&B[v])h=board(v);
@@ -1020,6 +1036,7 @@ function draw(){
     h=`<div class="lounge inside">${channelNav(active)}<section class="boardpane">${h}</section>${boardAside()}</div>`;
   }
   $('#app').innerHTML=h;
+  if(writer)$('#app .boardpane, #app .stream')?.replaceChildren(writer);
 
   if(front){
     document.querySelectorAll('#cf,[data-reply]').forEach(form=>{
@@ -1069,9 +1086,10 @@ function renderWfFileList(){
   box.innerHTML=items.join('');
 }
 function wfCatControls(board,room='',sub=''){
+  if(board==='talk')return '';
   if(hasSubRooms(board)){
-    const rooms=B[board].rooms;
-    const picked=rooms.includes(room)?room:(rooms.includes(S.me.lv)?S.me.lv:rooms[0]);
+    const rooms=board==="files"&&room==="행정"?["기존 자료",...B.files.rooms]:B[board].rooms;
+    const picked=room==="행정"?"기존 자료":rooms.includes(room)?room:(rooms.includes(S.me.lv)?S.me.lv:rooms[0]);
     const subs=SUB_TAGS[picked]||[];
     return `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
       <label style="flex:1;min-width:130px;margin:0">${board==='grade'?'학교급':'자료 분류'}<select class="field" name="room">${opts(rooms,picked)}</select></label>
@@ -1082,7 +1100,21 @@ function wfCatControls(board,room='',sub=''){
   return `<label>말머리<select class="field" name="k">${opts(B[board].cat,room||defCat)}</select></label>`;
 }
 
-// Minimal 3-part Write Dialog (Category/Room + Title/Body + Attachments, with quiet auto-draft & collapsed optional link/source)
+// Keep the center editor mounted across feed updates.
+let writer=null;
+function openWriter(html){
+ const pane=$('#app .boardpane, #app .stream');
+ pane.innerHTML=html;
+ writer=$('#wf');
+ scrollTo(0,0);
+}
+function setWriterView(f,preview){
+ const x=f.elements.x,box=f.querySelector('#textPreview');
+ if(preview)box.innerHTML=rich(x.value)||'내용을 입력해 주세요.';
+ box.hidden=!preview;x.hidden=preview;
+ f.querySelectorAll('[data-viewtext]').forEach(el=>el.setAttribute('aria-pressed',String((el.dataset.viewtext==='preview')===preview)));
+ if(!preview)x.focus()
+}
 function write(k,p){
   const current=route()[0]==='p'?visible().find(q=>q.id===route()[1]):null;
   if(!p&&current)k=current.b;
@@ -1092,22 +1124,22 @@ function write(k,p){
   wfStagedFiles=[];
 
   const isAllNotice=Boolean(p&&p.no&&p.k==='공지');
-  const curRoom=p?postRoom(k,p.k):(hasRoom(k,filt)?filt:'');
+  const curRoom=p?postRoom(k,p.k):(current?postRoom(k,current.k):(hasRoom(k,filt)?filt:''));
   const curSub=p?postSubTag(k,p.k):(subFilt||'');
-  const locked=Boolean(!p&&hasSubRooms(k)&&curRoom);
+  const locked=Boolean(hasSubRooms(k)&&hasRoom(k,curRoom));
   const info=unpack(p?.x||'');
   const hasMore=Boolean((p&&p.u)||info.source);
 
-  const catArea=locked
+  const catArea=k==='talk'?'<input type=hidden name=b value=talk>':locked
     ?`<div class="room-bar"><span>${E(roomTitle(k,curRoom))}</span><input type="hidden" name="b" value="${E(k)}"><input type="hidden" name="room" value="${E(curRoom)}"><select class="slim-sel" name="sub" aria-label="세부 말머리"><option value="">말머리 선택 (선택)</option>${opts(SUB_TAGS[curRoom]||[],curSub)}</select></div>`
     :`<input type="hidden" name="b" value="${E(k)}"><div id="wfCats">${wfCatControls(k,isAllNotice?'':(p?(hasSubRooms(k)?curRoom:p.k):curRoom),curSub)}</div>`;
 
-  dlg(`<form id="wf" data-editid="${p?E(p.id):''}">
-    ${dh(p?'글 수정':`${B[k].n} 글쓰기`)}
+  openWriter(`<form id="wf" data-editid="${p?E(p.id):''}">
+    <div class="phead"><div><small>${E(B[k].n)}</small><h1>${p?"글 수정":"새 글 쓰기"}</h1></div></div>
     <input type="hidden" name="pid" value="${p?E(p.id):''}">
     ${catArea}
     ${k==='talk'?'<input type="hidden" name="t" value="">':`<label>제목<input class="field" name="t" maxlength="80" required placeholder="제목을 입력해 주세요" value="${p?E(p.t):''}"></label>`}
-    <label>내용<textarea class="field" name="x" maxlength="5000" required placeholder="선생님들과 나누고 싶은 내용을 편하게 적어 주세요.">${p?E(info.body):''}</textarea></label>
+    <div class="paper"><div class="editTabs"><button type="button" data-viewtext="edit" aria-pressed="true">편집</button><button type="button" data-viewtext="preview" aria-pressed="false">미리보기</button></div><textarea name="x" aria-label="내용" maxlength="5000" required placeholder="내용을 입력해 주세요.">${p?E(info.body):""}</textarea><div id="textPreview" class="txt" hidden></div></div>
     <div id="wfDraftNotice" class="row sb meta" style="margin-top:6px" hidden><span>작성 중이던 초안을 자동으로 불러왔어요.</span><button type="button" class="lnk" data-resetwf>새로 쓰기</button></div>
     <label>사진·파일 첨부 (최대 5개, 파일당 15MB)<input class="field" style="padding:7px" type="file" id="wfFiles" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt"></label>
     <div class="wf-files" id="wfFileList"></div>
@@ -1117,9 +1149,9 @@ function write(k,p){
       ${k==='files'?`<label>자료 출처<input class="field" name="source" maxlength="180" placeholder="직접 제작 또는 원출처 표기" value="${E(info.source||'') }"></label>`:''}
     </details>
     ${p?.anon?'<p class="meta" style="margin:10px 0 0">기존 익명 글은 수정해도 익명으로 유지됩니다.</p>':''}
-    ${isAdmin()?`<label class="chk"><input type="checkbox" name="no" ${p&&p.no?'checked':''}><span>상단 공지로 고정</span></label><label class="chk" style="margin-top:4px"><input type="checkbox" name="noAll" ${isAllNotice?'checked':''}><span>모든 세부 방에 공통 공지로 표시</span></label>`:''}
+    ${isAdmin()?`<label class="chk"><input type="checkbox" name="no" ${p&&p.no?'checked':''}><span>상단 공지로 고정</span></label><label class="chk" style="margin-top:4px"><input type="checkbox" name="noAll" ${isAllNotice?'checked':''}><span>이 게시판의 모든 분류에 공지</span></label>`:''}
     <p class="meta" style="margin:12px 0">학생·학부모·동료의 실명·사진·연락처 등 개인정보가 포함되지 않았는지 확인해 주세요.</p>
-    <button class="btn" style="width:100%">${p?'저장하기':'올리기'}</button>
+    <div class="wfActions"><button type="button" class="lnk" data-exitwrite>취소</button>${!p?'<button type="button" data-savewf>초안 저장</button>':""}<button class="btn" type="submit">${p?"저장하기":"올리기"}</button></div>
   </form>`);
   renderWfFileList();
   if(!p){
@@ -1142,7 +1174,7 @@ function notifDlg(){
 }
 function legalDlg(kind){
   const terms=`${dh('전북스쿨 이용약관')}<div class="txt" style="font-size:15px;line-height:1.75"><p><b>1. 목적 및 가입 자격</b><br>전북스쿨은 전북 지역 유치원·초등·중등·고등 교사들이 수업·업무·일상을 안전하게 나누기 위한 비공개 커뮤니티입니다. 전북특별자치도교육청 교직원 웹메일 인증을 마친 교원만 이용할 수 있습니다.</p><p><b>2. 게시물 및 자료 첨부 원칙</b><br>• 학생, 학부모, 동료 교직원을 특정할 수 있는 실명·사진·연락처·상담 기록 등 개인정보는 절대 게시하거나 첨부할 수 없습니다.<br>• 타인의 수업 자료나 저작물을 공유할 때는 원출처와 라이선스를 반드시 확인하고 밝혀 주세요.<br>• 서로를 존중하지 않는 비방, 정치적 선동, 사교육·영리 광고 게시물은 예고 없이 숨김 또는 삭제될 수 있습니다.</p><p><b>3. 신고 및 임시 보호 조치</b><br>개인정보 노출이나 약관 위반 우려로 3명 이상의 신고가 누적된 글·댓글은 피해 예방을 위해 즉시 자동 숨김 처리되며 운영자가 확인 후 복구 또는 삭제합니다.</p></div>`;
-  const priv=`${dh('개인정보 처리방침')}<div class="txt" style="font-size:15px;line-height:1.75"><p><b>1. 수집하는 항목</b><br>• 필수: 전북교육청 교직원 웹메일 주소(교원 자격 확인 및 로그인용), 별명, 소속 학교급, 근무 시군<br>• 서비스 이용 중 생성: 작성 게시글·댓글·첨부파일, 공감·스크랩, 알림, 나의 할 일 목록<br>• 급여명세서·재직증명서·주민등록번호·실명·휴대폰 번호는 수집하지 않습니다.</p><p><b>2. 개인정보의 보호 및 비공개 원칙</b><br>• 교직원 이메일 주소는 비공개 테이블에 분리 보관되어 다른 회원에게 절대 노출되지 않습니다.<br>• 새 글과 댓글은 고유 별명으로 표시하며, 민감한 운영 제보는 외부 Google 설문 익명 제보함으로 분리 접수합니다.<br>• 비로그인 외부인은 게시글과 첨부파일을 열람할 수 없도록 데이터베이스·스토리지 행 수준 보안(RLS)을 적용합니다.</p><p><b>3. 보관 기간 및 파기</b><br>회원 탈퇴 요청 시 계정 정보를 지체 없이 파기합니다.${CFG.operatorEmail?`<br>문의: ${E(CFG.operatorEmail)}`:''}</p></div>`;
+  const priv=`${dh('개인정보 처리방침')}<div class="txt" style="font-size:15px;line-height:1.75"><p><b>1. 수집하는 항목</b><br>• 필수: 전북교육청 교직원 웹메일 주소(교원 자격 확인 및 로그인용), 별명, 소속 학교급, 근무 시군<br>• 서비스 이용 중 생성: 작성 게시글·댓글·첨부파일, 공감·스크랩, 알림, 나의 할 일 목록<br>• 급여명세서·재직증명서·주민등록번호·실명·휴대폰 번호는 수집하지 않습니다.</p><p><b>2. 개인정보의 보호 및 비공개 원칙</b><br>• 교직원 이메일 주소는 비공개 테이블에 분리 보관되어 다른 회원에게 절대 노출되지 않습니다.<br>• 새 글과 댓글은 고유 별명으로 표시하며, 전북 학교 현장의 갑질·부당 지시 등 문제는 외부 Google 설문 익명 제보함으로 분리 접수합니다.<br>• 비로그인 외부인은 게시글과 첨부파일을 열람할 수 없도록 데이터베이스·스토리지 행 수준 보안(RLS)을 적용합니다.</p><p><b>3. 보관 기간 및 파기</b><br>회원 탈퇴 요청 시 계정 정보를 지체 없이 파기합니다.${CFG.operatorEmail?`<br>문의: ${E(CFG.operatorEmail)}`:''}</p></div>`;
   dlg(kind==='terms'?terms:priv);
 }
 
@@ -1455,8 +1487,13 @@ document.addEventListener('click',async e=>{
     return;
   }
   const b=e.target.closest('button');if(!b)return;
+  if(b.form?.id==='wf'&&b.type==='submit'&&b.form.elements.x.hidden&&!b.form.elements.x.value)setWriterView(b.form,false);
   if(b.form&&b.type=='submit'){e.preventDefault();if(b.form.reportValidity())submit(b.form);return}
   const d=b.dataset,f=i=>S.posts.find(p=>p.id==i);
+  if('exitwrite' in d){if(!writer?.dataset.busy){writer=null;draw();scrollTo(0,0)}return}
+  if('savewf' in d){storeDraft(b.form);toast('이 기기에 초안을 저장했어요. 첨부파일은 제외됩니다.');return}
+  if(d.viewtext){setWriterView(b.form,d.viewtext==='preview');return}
+  if(d.write&&writer){setWriterView(writer,false);return}
 
   if('clearsearch' in d){const inp=$('#sf input[name=q]');if(inp){inp.value='';inp.focus()}if(route()[0]==='search')go('#/');return}
   if('iconpick' in d){$('#iconInput').click();return}
@@ -1472,7 +1509,7 @@ document.addEventListener('click',async e=>{
     const kb=wf.elements.b?.value||'talk',rm=wf.elements.room?.value||'';
     putPref(draftKey(kb,rm),null);
     if(wf.elements.t)wf.elements.t.value='';
-    if(wf.elements.x)wf.elements.x.value='';
+    if(wf.elements.x)wf.elements.x.value='';setWriterView(wf,false);
     if(wf.elements.u)wf.elements.u.value='';
     if(wf.elements.source)wf.elements.source.value='';
     $('#wfDraftNotice').hidden=true;
@@ -1518,10 +1555,10 @@ document.addEventListener('click',async e=>{
   if(d.write){
     closeSheet();
     const cf=d.write==='talk'&&$('#cf');
-    const draftX=cf?cf.elements.x.value:'',draftK=cf?cf.elements.k.value:'';
+    const draftX=cf?cf.elements.x.value:'';
     write(d.write);
     const wf=$('#wf');
-    if(cf&&wf){if(draftX)wf.elements.x.value=draftX;if(draftK&&wf.elements.k)wf.elements.k.value=draftK}
+    if(wf&&draftX)wf.elements.x.value=draftX;
     return;
   }
   if(d.edit){const p=f(d.edit);if(p)write(p.b,p);return}
@@ -1601,6 +1638,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 document.addEventListener('change',async e=>{
   const t=e.target;
+  if(t.form?.id==='wf'){if(t.name==='noAll'&&t.checked)t.form.elements.no.checked=true;if(t.name==='no'&&!t.checked)t.form.elements.noAll.checked=false}
   if(t.id==='rememberEmail'){authState.remember=t.checked;if(!t.checked)rememberEmail('');return}
   if(t.id==='iconInput'){const file=t.files[0];t.value='';await previewIcon(t.form,file);return}
   if(t.id==='kindSel'){kindFilter=t.value;lim=BATCH;ensurePage();draw();return}
@@ -1729,10 +1767,10 @@ async function submit(f){
     if(f.dataset.busy)return;f.dataset.busy='1';
     try{
       if(LIVE){
-        const {data:ins,error}=await sb.from('posts').insert({author_id:authState.user.id,board:'talk',category:v.k||'일상',title:'',body:v.x,is_anon:false,author_name:S.me.a,author_region:S.me.r}).select('id').single();
+        const {data:ins,error}=await sb.from('posts').insert({author_id:authState.user.id,board:'talk',category:'도란도란',title:'',body:v.x,is_anon:false,author_name:S.me.a,author_region:S.me.r}).select('id').single();
         if(error)return toast('글을 올리지 못했어요');
         f.reset();if(ins?.id)await refreshPostOne(ins.id);
-      }else{addLocal({b:'talk',k:v.k||'일상',x:v.x,anon:0});f.reset()}
+      }else{addLocal({b:'talk',k:'도란도란',x:v.x,anon:0});f.reset()}
       putPref(draftKey('talk',''),null);bs='new';filt='전체';toast('이야기를 올렸어요');save();draw();
     }finally{delete f.dataset.busy}
     return;
@@ -1773,17 +1811,18 @@ async function submit(f){
     const boardId=v.b||'talk';
     const no=isAdmin()&&fd.has('no')?1:0,noAll=no&&fd.has('noAll');
     const chosenRoom=hasSubRooms(boardId)?(v.room||B[boardId].rooms[0]):'';
-    let finalCat=noAll?'공지':hasSubRooms(boardId)?(v.sub?`${chosenRoom} · ${v.sub}`:chosenRoom):(v.k||B[boardId].cat[0]);
+    let finalCat=noAll?'공지':hasSubRooms(boardId)?(v.sub?`${chosenRoom} · ${v.sub}`:chosenRoom):boardId==='talk'?'도란도란':(v.k||B[boardId].cat[0]);
     if([...finalCat].length>24)finalCat=finalCat.slice(0,24);
     if(boardId!=='talk'&&!v.t)return toast('제목을 입력해 주세요');
     if(v.u&&!validUrl(v.u))return toast('링크는 https:// 또는 http://로 시작해야 해요');
 
     const oldPost=S.posts.find(p=>p.id==v.pid),oldInfo=unpack(oldPost?.x||'');
-    const packedBody=pack({body:v.x,source:v.source||'',tags:oldInfo.tags||'',grade:oldInfo.grade||'',solved:oldInfo.solved||''});
+    if(oldPost&&boardId==='files'&&postRoom('files',oldPost.k)==='행정'&&!noAll&&v.room==='기존 자료')finalCat=oldPost.k;
+    const packedBody=pack({body:v.x,source:v.source||'',tags:oldInfo.tags||'',grade:['중등','고등'].includes(chosenRoom)?'':oldInfo.grade||'',solved:oldInfo.solved||''});
     if(packedBody.length>5000)return toast('내용은 5000자까지 작성할 수 있어요');
 
     const id=v.pid,anon=Boolean(oldPost?.anon);
-    const sbtn=f.querySelector('button.btn');
+    const sbtn=f.querySelector('button[type=submit]');
     f.dataset.busy='1';if(sbtn){sbtn.disabled=true;sbtn.textContent=wfStagedFiles.length?'파일 업로드 중…':'저장 중…'}
     try{
       const uploaded=await uploadStagedFiles();
@@ -1800,7 +1839,7 @@ async function submit(f){
           const p=S.posts.find(q=>q.id==id);
           if(p)Object.assign(p,{b:boardId,k:finalCat,t:v.t||'',x:packedBody,u:v.u||'',no,files:finalFiles,ed:1});
         }
-        $('#dlg').close();save();draw();toast('글을 수정했어요');return;
+        writer=null;save();draw();toast('글을 수정했어요');return;
       }
       if(LIVE){
         const {data:ins,error}=await sb.from('posts').insert({author_id:authState.user.id,board:boardId,category:finalCat,title:v.t||'',body:packedBody,link_url:v.u||'',attachments:finalFiles,is_anon:false,author_name:S.me.a,author_region:S.me.r,is_notice:Boolean(no)}).select('id').single();
@@ -1810,7 +1849,7 @@ async function submit(f){
 
       putPref(draftKey(boardId,chosenRoom),null);
       if(boardId==='talk'){putPref(draftKey('talk',''),null);if($('#cf'))$('#cf').reset()}
-      $('#dlg').close();
+      writer=null;
       subFilt='';kindFilter='';unsolvedOnly=false;bs='new';
       toast('글을 올렸어요');save();
       const dest=hasSubRooms(boardId)&&finalCat!=='공지'?roomPath(boardId,chosenRoom):(boardId==='talk'?'#/':'#/b/'+boardId);
@@ -1823,7 +1862,7 @@ async function submit(f){
 }
 
 function show(){
-  closeSheet();
+  writer=null;closeSheet();
   const [r,v]=route(),rk=`${r||''}:${v||''}:${roomChoice()}`;
   let y=0;
   if(r==='b'){
