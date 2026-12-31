@@ -471,6 +471,11 @@ else{
 if(LIVE)S={v:3,hideEx:1,lockPreview:0,reports:[],notifs:[],posts:[],me:{a:'전북쌤',r:'전주',role:'member',status:'guest'},todo:[]};
 
 let authState={loading:LIVE,user:null,email:'',otpSent:0,busy:0,likeSet:new Set(),scrapSet:new Set(),notifs:[],adminReports:[],adminComments:[],pendingUsers:[],commentPostMap:{}};
+const emailKey='jbschool:remember-email';
+function rememberedEmail(){try{const email=localStorage.getItem(emailKey)||'';return allowedEmail(email)?email:''}catch{return ''}}
+function rememberEmail(value){try{if(value)localStorage.setItem(emailKey,value);else localStorage.removeItem(emailKey)}catch{toast('이 브라우저에 아이디를 저장할 수 없어요')}}
+function initRemember(){authState.email=rememberedEmail();authState.remember=!!authState.email}
+initRemember();
 let feedState={offset:0,hasMore:false,loadingMore:false,boardLoaded:new Set(),searchLoaded:new Set(),detailLoading:'',detailFailed:''};
 let replyTarget={pid:'',cid:'',name:''},wfExistingFiles=[],wfRemovedPaths=[],wfStagedFiles=[];
 const signedCache=new Map();
@@ -624,6 +629,7 @@ function loginCard(){
  <form id="account" style="display:grid;gap:14px;margin-top:18px">
  <label>전북교육청 웹메일<input class="field" type="email" name="email" autocomplete="username" required placeholder="아이디@jbedu.kr" value="${E(authState.email)}"></label>
  ${login?'<label>비밀번호<input class="field" type="password" name="pw" autocomplete="current-password" required placeholder="비밀번호 입력"></label>':''}
+ ${login?`<label class="chk"><input type="checkbox" id="rememberEmail" name="remember" ${authState.remember?"checked":""}><span>아이디 저장하기</span></label><small class="meta">개인 기기에서만 사용하세요. 비밀번호는 저장하지 않습니다.</small>`:""}
  <button class="btn" ${dis?'disabled':''}>${btnTxt}</button></form>
  ${msg?`<p class="notice-msg" role="status">${E(msg)}</p>`:`<p class="meta" style="margin:10px 0">${login?'처음 메일 인증만 마쳤거나 비밀번호를 잊으셨다면 아래 ‘비밀번호 설정·찾기’를 눌러 주세요.':'메일이 보이지 않으면 스팸함과 JB메신저 웹메일함을 확인해 주세요.'}</p>`}
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${Object.entries({login:'로그인으로 돌아가기',join:'신규 회원가입',reset:'비밀번호 설정·찾기'}).filter(([k])=>k!==mode).map(([k,v])=>`<button type="button" class="btn soft" data-mode="${k}" style="flex:auto">${v}</button>`).join('')}</div>
@@ -777,6 +783,7 @@ function channelNav(active){
  <a href="#/b/talk" class="${active==='talk'?'here':''}">${I('talk')}도란도란</a>
  ${Object.entries(B).filter(([k])=>k!=='talk').map(([k,b])=>`<details name="board-group" data-bgroup="${k}" ${active===k?'open':''}><summary>${I(k)}${E(b.n)}</summary><div class="${k==='grade'?'':'leaf-grid'}">${k==='grade'?schools():k==="files"?Object.entries(library).map(([n,items])=>`<details name="lib" ${items.includes(key)?"open":""}><summary>${n}</summary><div class="leaf-grid">${items.map(c=>leaf(k,c,c.split(" · ").pop())).join("")}</div></details>`).join(""):b.cat.map(c=>leaf(k,c)).join('')}</div></details>`).join('')}
  <a href="#/scrap" class="${active==='scrap'?'here':''}">${I('mark')}스크랩 보관함</a>
+ <a href="https://docs.google.com/forms/d/e/1FAIpQLScNXQwFVdQcfALlnvUCZHZAO250PuqP1oTWYA7BTblO6W7IQg/viewform" target="_blank" rel="noopener noreferrer" title="관리자만 확인하는 Google 설문지 · 새 창">${I("lock")}익명 제보함 ↗</a>
  ${isAdmin()?`<a href="#/admin" class="${active==='admin'?'here':''}">${I('lock')}관리자 관리</a>`:''}</nav>`;
 }
 function closeSheet(){
@@ -815,7 +822,7 @@ function home(active='talk'){
  <form class="search" id="bf" role="search">${I('search')}<input name="q" value="${E(bq)}" aria-label="도란도란 검색" placeholder="도란도란 검색">${bq?'<button type="button" data-clear>지우기</button>':''}<button class="ib" aria-label="검색">검색</button></form>
  <form class="card compose" id="cf"><div class="row">${av(S.me.a)}<textarea name="x" maxlength="1000" required aria-label="도란도란 글쓰기" placeholder="${["오늘 교실에서 어떤 일이 있었나요?","동료에게 소개하고 싶은 수업이 있나요?","요즘 가장 고민되는 일이 무엇인가요?"][koreaDay(Date.now())%3]}"></textarea></div>
  <div class="row" style="flex-wrap:wrap"><select name="k" aria-label="글 분류">${cats.map(x=>`<option ${x===filt?'selected':''}>${E(x)}</option>`).join('')}</select>
- <label class="chk-pill"><input type="checkbox" name="anon"><span>익명</span></label>
+
  <button type="button" class="ib" data-write="talk" aria-label="사진·파일·링크 첨부하여 글쓰기" title="사진·파일·링크 첨부">${I('clip')}</button>
  <button class="btn" style="margin-left:auto">나누기</button></div>${draftBar()}</form>
  ${a.slice(0,lim).map(p=>post(p,false,true)).join('')||`<div class="card empty">${bq||filt!='전체'?'조건에 맞는 글이 없어요.':'아직 글이 없어요. 첫 이야기를 들려주세요.'}</div>`}
@@ -826,7 +833,7 @@ function replyBox(p){
  const visCm=p.cm.filter(c=>!c.hid||c.own||isAdmin());
  const replies=visCm.slice(-2),cc=typeof p.cc==='number'?p.cc:visCm.length;
  return `<div class="replies">${cc>2?`<a class="rline meta" href="#/p/${p.id}">댓글 ${cc}개 모두 보기 →</a>`:''}${replies.map(c=>`<a class="rline" href="#/p/${p.id}"><b>${E(c.a)}</b>${E(c.x)}</a>`).join('')}
- <form class="rform" data-reply data-id="${p.id}">${av(S.me.a)}<div class="rinput"><input class="field" name="x" required maxlength="500" aria-label="댓글" placeholder="댓글을 입력하세요"><button aria-label="댓글 등록">↑</button></div><label class="chk-pill"><input type="checkbox" name="anon"><span>익명</span></label></form></div>`;
+ <form class="rform" data-reply data-id="${p.id}">${av(S.me.a)}<div class="rinput"><input class="field" name="x" required maxlength="500" aria-label="댓글" placeholder="댓글을 입력하세요"><button aria-label="댓글 등록">↑</button></div></form></div>`;
 }
 
 function board(k){
@@ -860,10 +867,10 @@ function detail(id){
  const roots=cms.filter(c=>!c.parentId||!topIds.has(c.parentId));
  const cmHtml=roots.map(c=>{
   const kids=childrenMap.get(c.id)||[];
-  const rbox=replyTarget.pid===p.id&&replyTarget.cid===c.id?`<form class="cm-reply" id="cmrf" data-id="${E(p.id)}" data-parent="${E(c.id)}"><div class="row sb"><span class="meta">↳ <b>${E(replyTarget.name)}</b>님에게 답글 작성</span><button type="button" class="meta" data-replycancel>취소</button></div><div class="row" style="margin-top:8px;flex-wrap:wrap"><input class="field" style="flex:1;min-width:180px" name="x" maxlength="500" required placeholder="답글을 입력하세요"><label class="chk-pill"><input type="checkbox" name="anon"><span>익명</span></label><button class="btn">등록</button></div></form>`:'';
+  const rbox=replyTarget.pid===p.id&&replyTarget.cid===c.id?`<form class="cm-reply" id="cmrf" data-id="${E(p.id)}" data-parent="${E(c.id)}"><div class="row sb"><span class="meta">↳ <b>${E(replyTarget.name)}</b>님에게 답글 작성</span><button type="button" class="meta" data-replycancel>취소</button></div><div class="row" style="margin-top:8px;flex-wrap:wrap"><input class="field" style="flex:1;min-width:180px" name="x" maxlength="500" required placeholder="답글을 입력하세요"><button class="btn">등록</button></div></form>`:'';
   return renderCommentItem(p,c,!topIds.has(c.id))+(kids.length?`<div class="cm-children">${kids.map(k=>renderCommentItem(p,k,true)).join('')}</div>`:'')+rbox;
  }).join('');
- return `<div style="max-width:760px;margin:auto"><p style="margin:6px 0"><a class="meta" style="display:inline-block;padding:9px 0" href="${back}">← ${hasRoom(p.b,p.k)?E(roomTitle(p.b,p.k)):b.n}</a></p>${body}<section class="card"><h2 style="font-size:20px;margin-bottom:12px">댓글 ${LIVE&&!p.cmLoaded?p.cc:cms.length}</h2>${LIVE&&!p.cmLoaded&&p.cc>cms.length?'<p class="meta">댓글을 불러오고 있어요…</p>':''}${cmHtml||'<p class="meta">따뜻한 한마디를 남겨 주세요.</p>'}<form class="row" id="cmf" data-id="${p.id}" style="margin-top:14px;flex-wrap:wrap"><input class="field" style="flex:1;min-width:180px" name="x" maxlength="500" required aria-label="댓글" placeholder="댓글 쓰기"><label class="chk-pill"><input type="checkbox" name="anon"><span>익명</span></label><button class="btn">등록</button></form></section>${nx||pv?`<nav class="bl pn" aria-label="이전 글과 다음 글">${ln(nx,'다음 글')}${ln(pv,'이전 글')}</nav>`:''}<a class="btn soft" style="display:block;text-align:center" href="${back}">목록으로</a></div>`;
+ return `<div style="max-width:760px;margin:auto"><p style="margin:6px 0"><a class="meta" style="display:inline-block;padding:9px 0" href="${back}">← ${hasRoom(p.b,p.k)?E(roomTitle(p.b,p.k)):b.n}</a></p>${body}<section class="card"><h2 style="font-size:20px;margin-bottom:12px">댓글 ${LIVE&&!p.cmLoaded?p.cc:cms.length}</h2>${LIVE&&!p.cmLoaded&&p.cc>cms.length?'<p class="meta">댓글을 불러오고 있어요…</p>':''}${cmHtml||'<p class="meta">따뜻한 한마디를 남겨 주세요.</p>'}<form class="row" id="cmf" data-id="${p.id}" style="margin-top:14px;flex-wrap:wrap"><input class="field" style="flex:1;min-width:180px" name="x" maxlength="500" required aria-label="댓글" placeholder="댓글 쓰기"><button class="btn">등록</button></form></section>${nx||pv?`<nav class="bl pn" aria-label="이전 글과 다음 글">${ln(nx,'다음 글')}${ln(pv,'이전 글')}</nav>`:''}<a class="btn soft" style="display:block;text-align:center" href="${back}">목록으로</a></div>`;
 }
 
 function adminView(){
@@ -982,16 +989,16 @@ function write(k,p){
  <label>사진·파일 첨부 (최대 5개, 파일당 15MB 이하)<input class="field" style="padding:8px" type="file" id="wfFiles" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt"><span class="meta">이미지(jpg·png·webp·gif), 한글(hwp·hwpx), PDF, 오피스, zip, txt 지원</span></label>
  <div class="wf-files" id="wfFileList"></div>
  <label>참고·자료 링크 (선택)<input class="field" name="u" type="url" maxlength="300" placeholder="https:// (구글 드라이브, 미리캔버스, 유튜브 등)" value="${p&&p.u?E(p.u):''}"></label>
- <label class="chk"><input type="checkbox" name="anon" ${p&&p.anon?'checked':''}><span>익명 작성 (별명과 근무 지역을 숨기고 ‘익명쌤’으로 표시)</span></label>
+ ${p?.anon?"<p>기존 익명 글입니다. 수정해도 익명으로 유지됩니다.</p>":""}
  ${isAdmin()?`<label class="chk"><input type="checkbox" name="no" ${p&&p.no?'checked':''}><span>이 게시판 상단 공지로 고정</span></label><label class="chk" style="margin-top:6px"><input type="checkbox" name="noAll" ${isAllNotice?'checked':''}><span>공지 고정 시 모든 세부 분류에 공통 표시</span></label>`:''}
- <p class="meta" style="margin:12px 0">익명 글은 첨부파일 이름도 가립니다. 파일 내용과 문서 속성은 직접 확인해 주세요. 학생·학부모·동료 교직원의 실명·사진·연락처 등 개인정보는 포함되지 않도록 확인해 주세요.</p>
+ <p class="meta" style="margin:12px 0">기존 익명 글은 수정해도 익명으로 유지됩니다. 파일 내용과 문서 속성은 직접 확인해 주세요. 학생·학부모·동료 교직원의 실명·사진·연락처 등 개인정보는 포함되지 않도록 확인해 주세요.</p>
  <button class="btn" style="width:100%">${p?'저장':'올리기'}</button></form>`);
  renderWfFileList();
 }
 function cmedit(pid,cid){
  const p=S.posts.find(q=>q.id==pid),c=p&&p.cm.find(x=>String(x.id)===String(cid));
  if(!c||!c.own)return;
- dlg(`<form id="cmef" data-id="${E(pid)}" data-cid="${E(c.id)}">${dh('댓글 수정')}<label>내용<textarea class="field" name="x" maxlength="500" required>${E(c.x)}</textarea></label><label class="chk"><input type="checkbox" name="anon" ${c.anon?'checked':''}><span>익명 유지·전환 (‘익명쌤’으로 표시)</span></label><button class="btn" style="width:100%;margin-top:14px">저장</button></form>`);
+ dlg(`<form id="cmef" data-id="${E(pid)}" data-cid="${E(c.id)}">${dh('댓글 수정')}<label>내용<textarea class="field" name="x" maxlength="500" required>${E(c.x)}</textarea></label><button class="btn" style="width:100%;margin-top:14px">저장</button></form>`);
 }
 function reportDlg(kind,tid,pid){
  dlg(`<form id="rf" data-kind="${E(kind)}" data-tid="${E(tid)}" data-pid="${E(pid||'')}">${dh('신고하기')}<label>사유 선택<select class="field" name="reason"><option>개인정보(학생·학부모·학교) 노출 우려</option><option>외부인 또는 광고·홍보 의심</option><option>불쾌하거나 공격적인 표현</option><option>저작권 침해 또는 출처 누락</option></select></label><label>상세 메모 (선택)<input class="field" name="memo" maxlength="120" placeholder="운영자에게 전달할 내용"></label><p class="meta">신고가 3회 누적되면 보호를 위해 자동으로 먼저 숨김 처리됩니다.</p><button class="btn" style="width:100%;margin-top:14px">신고 접수</button></form>`);
@@ -1002,10 +1009,12 @@ function notifDlg(){
 }
 function legalDlg(kind){
  const terms=`${dh('전북스쿨 이용약관')}<div class="txt" style="font-size:15px;line-height:1.75"><p><b>1. 목적 및 가입 자격</b><br>전북스쿨은 전북 지역 유치원·초등·중등·고등 교사들이 수업·업무·일상을 안전하게 나누기 위한 비공개 커뮤니티입니다. 전북특별자치도교육청 교직원 웹메일 인증을 마친 교원만 이용할 수 있습니다.</p><p><b>2. 게시물 및 자료 첨부 원칙</b><br>• 학생, 학부모, 동료 교직원을 특정할 수 있는 실명·사진·연락처·상담 기록 등 개인정보는 절대 게시하거나 첨부할 수 없습니다.<br>• 타인의 수업 자료나 저작물을 공유할 때는 원출처와 라이선스를 반드시 확인하고 밝혀 주세요.<br>• 서로를 존중하지 않는 비방, 정치적 선동, 사교육·영리 광고 게시물은 예고 없이 숨김 또는 삭제될 수 있습니다.</p><p><b>3. 신고 및 임시 보호 조치</b><br>개인정보 노출이나 약관 위반 우려로 3명 이상의 신고가 누적된 글·댓글은 피해 예방을 위해 즉시 자동 숨김 처리되며 운영자가 확인 후 복구 또는 삭제합니다.</p></div>`;
- const priv=`${dh('개인정보 처리방침')}<div class="txt" style="font-size:15px;line-height:1.75"><p><b>1. 수집하는 항목</b><br>• 필수: 전북교육청 교직원 웹메일 주소(교원 자격 확인 및 로그인용), 별명, 근무 시군<br>• 서비스 이용 중 생성: 작성 게시글·댓글·첨부파일, 공감·스크랩, 알림, 나의 할 일 목록<br>• 급여명세서·재직증명서·주민등록번호·실명·휴대폰 번호는 수집하지 않습니다.</p><p><b>2. 개인정보의 보호 및 익명·비공개 원칙</b><br>• 교직원 이메일 주소는 비공개 테이블에 분리 보관되어 다른 회원에게 절대 노출되지 않습니다.<br>• 익명 작성 선택 시 별명과 근무 지역이 ‘익명쌤(비공개)’으로 마스킹되어 타 회원에게 작성자 식별 정보가 전달되지 않습니다.<br>• 비로그인 외부인은 게시글과 첨부파일을 열람할 수 없도록 데이터베이스·스토리지 행 수준 보안(RLS)을 적용합니다.</p><p><b>3. 보관 기간 및 파기</b><br>회원 탈퇴 요청 시 계정 정보를 지체 없이 파기합니다.${CFG.operatorEmail?`<br>문의: ${E(CFG.operatorEmail)}`:''}</p></div>`;
+ const priv=`${dh('개인정보 처리방침')}<div class="txt" style="font-size:15px;line-height:1.75"><p><b>1. 수집하는 항목</b><br>• 필수: 전북교육청 교직원 웹메일 주소(교원 자격 확인 및 로그인용), 별명, 근무 시군<br>• 서비스 이용 중 생성: 작성 게시글·댓글·첨부파일, 공감·스크랩, 알림, 나의 할 일 목록<br>• 급여명세서·재직증명서·주민등록번호·실명·휴대폰 번호는 수집하지 않습니다.</p><p><b>2. 개인정보의 보호 및 익명·비공개 원칙</b><br>• 교직원 이메일 주소는 비공개 테이블에 분리 보관되어 다른 회원에게 절대 노출되지 않습니다.<br>• 새 글과 댓글은 별명으로 표시합니다. 기존 익명 글은 계속 익명으로 표시합니다.<br>• 익명 제보는 외부 Google 설문지로 접수되며 관리자만 확인합니다. 제보 유형·관련 주소·내용·제출 시각이 설문지와 시트에 저장됩니다. 전북스쿨의 계정 정보는 전달하지 않습니다.<br>• 비로그인 외부인은 게시글과 첨부파일을 열람할 수 없도록 데이터베이스·스토리지 행 수준 보안(RLS)을 적용합니다.</p><p><b>3. 보관 기간 및 파기</b><br>회원 탈퇴 요청 시 계정 정보를 지체 없이 파기합니다.${CFG.operatorEmail?`<br>문의: ${E(CFG.operatorEmail)}`:''}</p></div>`;
  dlg(kind==='terms'?terms:priv);
 }
-function profile(){dlg(`<form id="pf">${dh('내 프로필')}${LIVE&&authState.user?`<p class="meta">인증된 웹메일: ${E(authState.user.email)} (타 회원 비공개)</p>`:''}${LIVE&&!isLocked()?iconFields():""}<label>별명<input class="field" name="a" maxlength="12" required value="${E(S.me.a)}"></label><label>근무 지역<select class="field" name="r">${opts(REG,REG.includes(S.me.r)?S.me.r:'전주')}</select></label><label>관심 학급·교과 (이 기기)${selectOpt("focusRoom",classes(),readPref("class",""),"학교급 제한 없음")}</label><label>관심 지역 (이 기기)${selectOpt("focusArea",REG,readPref("region",""),"근무 지역 사용")}</label>${!LIVE?`<label class="chk"><input type="checkbox" name="showEx" ${S.hideEx?'':'checked'}><span>체험용 예시 글 함께 보기</span></label><label class="chk"><input type="checkbox" name="adminDemo" ${isAdmin()?'checked':''}><span>체험용 관리자 권한 켜기</span></label>`:''}<button class="btn" style="width:100%;margin-top:20px">저장</button>${isAdmin()?`<button type="button" class="btn soft" data-goadmin style="width:100%;margin-top:8px">관리자 관리 화면</button>`:''}${LIVE?`<button type="button" class="btn soft" data-password style="width:100%;margin-top:8px">비밀번호 설정·변경</button><button type="button" class="btn soft" data-logout style="width:100%;margin-top:8px">로그아웃</button>`:`<button type="button" class="btn soft" data-lockpreview style="width:100%;margin-top:8px">비로그인 잠금 화면 미리보기</button>`}</form>`);hydrateIcons()}
+function profile(){dlg(`<form id="pf">${dh('내 프로필')}${LIVE&&authState.user?`<p class="meta">인증된 웹메일: ${E(authState.user.email)} (타 회원 비공개)</p>`:''}${LIVE&&!isLocked()?iconFields():""}<label>별명<input class="field" name="a" ${nextName()?"readonly":""} maxlength="12" required value="${E(S.me.a)}"></label><p class="meta">한글·영문·숫자 2~12자, 문자 필수. 바코드형·과도한 반복·운영진 사칭 금지. ${nextName()?"다음 변경 가능일 "+nextName():"설정 후 30일 동안 변경할 수 없습니다."}</p><label>근무 지역<select class="field" name="r">${opts(REG,REG.includes(S.me.r)?S.me.r:'전주')}</select></label><label>관심 학급·교과 (이 기기)${selectOpt("focusRoom",classes(),readPref("class",""),"학교급 제한 없음")}</label><label>관심 지역 (이 기기)${selectOpt("focusArea",REG,readPref("region",""),"근무 지역 사용")}</label>${!LIVE?`<label class="chk"><input type="checkbox" name="showEx" ${S.hideEx?'':'checked'}><span>체험용 예시 글 함께 보기</span></label><label class="chk"><input type="checkbox" name="adminDemo" ${isAdmin()?'checked':''}><span>체험용 관리자 권한 켜기</span></label>`:''}<button class="btn" style="width:100%;margin-top:20px">저장</button>${isAdmin()?`<button type="button" class="btn soft" data-goadmin style="width:100%;margin-top:8px">관리자 관리 화면</button>`:''}${LIVE?`<button type="button" class="btn soft" data-password style="width:100%;margin-top:8px">비밀번호 설정·변경</button><button type="button" class="btn soft" data-logout style="width:100%;margin-top:8px">로그아웃</button>`:`<button type="button" class="btn soft" data-lockpreview style="width:100%;margin-top:8px">비로그인 잠금 화면 미리보기</button>`}</form>`);hydrateIcons()}
+function validNick(n){return /^[가-힣A-Za-z0-9]{2,12}$/.test(n)&&/[가-힣A-Za-z]/.test(n)&&!/^[iIlLoO01]+$/.test(n)&&!/(.)\1\1\1|(..)\2\2/.test(n.toLowerCase())&&!['익명쌤','관리자','운영자','전북스쿨'].includes(n)}
+function nextName(){const t=Date.parse(S.me.changed)+2592000000;return t>Date.now()?new Date(t).toLocaleString('ko-KR'):''}
 
 const addLocal=o=>S.posts.unshift({id:'u'+Date.now(),t:'',u:'',files:[],a:o.anon?'익명쌤':S.me.a,r:o.anon?'비공개':S.me.r,anon:o.anon?1:0,ed:0,ts:Date.now(),l:0,cc:0,rc:0,hid:0,own:1,cm:[],...o});
 
@@ -1166,7 +1175,7 @@ async function loadRemote(){
  const uid=authState.user.id;
  const {data:prof}=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
  if(!prof){S.me={a:'전북쌤',r:'전주',role:'member',status:'pending'};authState.loading=false;draw();return}
- S.me={a:prof.nickname,r:prof.region,role:prof.role,status:prof.status,onboarded:prof.onboarded};
+ S.me={changed:prof.nickname_changed_at,a:prof.nickname,r:prof.region,role:prof.role,status:prof.status,onboarded:prof.onboarded};
  if(prof.status!=='approved'||setPass){S.posts=[];authState.loading=false;draw();return}
 
  const [{data:priv},{data:notices},{data:ps},{data:lks},{data:scs},{data:nfs}]=await Promise.all([
@@ -1283,7 +1292,7 @@ document.addEventListener('click',async e=>{
  if('lockpreview' in d){$('#dlg').close();S.lockPreview=1;save();draw();return}
  if('unlock' in d){S.lockPreview=0;authState.otpSent=0;save();draw();return}
  if('goadmin' in d){$('#dlg').close();go('#/admin');return}
- if('logout' in d){$('#dlg').close();if(LIVE)await sb.auth.signOut();authState.user=null;authState.otpSent=0;setPass=false;try{history.replaceState(null,'',location.pathname+location.search+'#/')}catch(x){}cur='#/';await loadRemote();toast('로그아웃했어요');return}
+ if('logout' in d){$('#dlg').close();if(LIVE)await sb.auth.signOut();initRemember();authState.user=null;authState.otpSent=0;setPass=false;try{history.replaceState(null,'',location.pathname+location.search+'#/')}catch(x){}cur='#/';await loadRemote();toast('로그아웃했어요');return}
  if(b.id=='me')return profile();
  if(b.id=='bellBtn'){if(LIVE)refreshNotifs().then(()=>{if($('#dlg').open&&$('#dlg h2')?.textContent==='알림')notifDlg()});notifDlg();return}
  if(d.notif){
@@ -1396,6 +1405,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 document.addEventListener('change',async e=>{
  const t=e.target;
+ if(t.id==='rememberEmail'){authState.remember=t.checked;if(!t.checked)rememberEmail('');return}
  if(t.id==='iconInput'){const file=t.files[0];t.value='';await previewIcon(t.form,file);return}
  if(t.closest('.extras')&&t.tagName==='SELECT'){
  if(t.name==='size'){const n=parseInt(t.value);putPref('size',sizes.includes(n)?n:15)}
@@ -1440,7 +1450,7 @@ async function submit(f){
    mode==='join'?await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo}}):
    await sb.auth.resetPasswordForEmail(email,{redirectTo});
    if(error)msg=error.status===429?'요청이 많아요. 1분 뒤 다시 시도해 주세요.':mode==='login'?'이메일 또는 비밀번호를 확인해 주세요. 비밀번호를 아직 만들지 않았다면 ‘비밀번호 설정·찾기’를 눌러 주세요.':'메일 발송 요청에 실패했어요. 잠시 후 다시 시도해 주세요.';
-   else if(mode==='login'){mode='login';await loadRemote()}
+   else if(mode==='login'){rememberEmail(fd.has('remember')?email:'');mode='login';await loadRemote()}
    else{msg='웹메일함으로 링크를 보냈어요. 메일의 최신 링크를 열어 비밀번호를 설정해 주세요.';startCooldown(60)}
   }catch{msg='네트워크 연결을 확인하고 다시 시도해 주세요.'}finally{authState.busy=0;draw()}
   return;
@@ -1498,26 +1508,28 @@ async function submit(f){
   toast('신고가 접수되었어요');return;
  }
  if(fid=='pf'){
-  if(!v.a)return toast('별명을 적어 주세요');
+  if(!validNick(v.a))return toast('별명은 문자 포함 2~12자로, 바코드형·반복 문자를 피해주세요.');
+  if(v.a!==S.me.a&&nextName())return toast('별명 변경 가능일 '+nextName());
   if(LIVE){
    if(f.dataset.busy||f.querySelector('button.btn').disabled)return;
    f.dataset.busy='1';
    const controls=[...f.querySelectorAll('button')];controls.forEach(b=>b.disabled=true);
    try{
    const {error}=await sb.from('profiles').update({nickname:v.a,region:v.r,onboarded:true}).eq('id',authState.user.id);
-   if(error)return toast('프로필 저장에 실패했어요');
+   if(error)return toast(error.message.includes('nickname_cooldown')?'별명은 30일마다 변경할 수 있어요':'프로필 저장에 실패했어요');
    if(!(await saveIcon(f)))return;
    await loadRemote();
    }finally{delete f.dataset.busy;controls.forEach(b=>b.disabled=false)}
-  }else{S.me.a=v.a;S.me.r=v.r;S.hideEx=fd.has('showEx')?0:1;S.me.role=fd.has('adminDemo')?'admin':'member'}
+  }else{if(S.me.a!==v.a)S.me.changed=new Date().toISOString();S.me.a=v.a;S.me.r=v.r;S.hideEx=fd.has('showEx')?0:1;S.me.role=fd.has('adminDemo')?'admin':'member'}
   putPref("class",v.focusRoom);putPref("region",v.focusArea);loadRails();
   $('#dlg').close();save();draw();toast('프로필을 저장했어요');return;
  }
+ if(['wf','cf','cmf','cmrf'].includes(fid)&&!validNick(S.me.a)){toast('내 프로필에서 별명을 먼저 변경해 주세요');return}
  if(!v.x)return toast('내용을 적어 주세요');
  if(fid=='tf'){S.todo.push({x:v.x,d:0});f.reset();saveTodosRemote();save();draw();return}
  if(fid=='cf'){
   if(f.dataset.busy)return;f.dataset.busy='1';
-  const anon=fd.has('anon');
+  const anon=false;
   try{
    if(LIVE){
     const {data:ins,error}=await sb.from('posts').insert({author_id:authState.user.id,board:'talk',category:v.k||'일상',title:'',body:v.x,is_anon:anon,author_name:anon?'익명쌤':S.me.a,author_region:anon?'비공개':S.me.r}).select('id').single();
@@ -1530,7 +1542,7 @@ async function submit(f){
  }
  if(fid=='cmf'||fid=='cmrf'){
   if(f.dataset.busy)return;f.dataset.busy='1';
-  const p=S.posts.find(q=>q.id==f.dataset.id),parentId=f.dataset.parent||null,anon=fd.has('anon');
+  const p=S.posts.find(q=>q.id==f.dataset.id),parentId=f.dataset.parent||null,anon=false;
   if(!p){delete f.dataset.busy;return}
   try{
    if(LIVE){
@@ -1550,7 +1562,7 @@ async function submit(f){
   return;
  }
  if(fid=='cmef'){
-  const p=S.posts.find(q=>q.id==f.dataset.id),c=p&&p.cm.find(x=>String(x.id)===String(f.dataset.cid)),anon=fd.has('anon');
+  const p=S.posts.find(q=>q.id==f.dataset.id),c=p&&p.cm.find(x=>String(x.id)===String(f.dataset.cid)),anon=Boolean(c?.anon);
   if(!c||!c.own)return;
   if(LIVE){
    const {error}=await sb.from('comments').update({body:v.x,is_anon:anon}).eq('id',c.id);
@@ -1575,7 +1587,7 @@ async function submit(f){
   v.x=pack({body:v.x,source:v.source,tags,grade:v.fileGrade,solved:unpack(oldPost?.x).solved});
   if(v.x.length>5000)return toast('출처와 태그 포함 5000자까지 작성할 수 있어요');
   delete v.tags;delete v.source;delete v.fileGrade;
-  const id=v.pid,anon=no?false:fd.has('anon');
+  const id=v.pid,anon=Boolean(oldPost?.anon);
   delete v.pid;delete v.no;delete v.anon;
   const sbtn=f.querySelector('button.btn');
   f.dataset.busy='1';if(sbtn){sbtn.disabled=true;sbtn.textContent=wfStagedFiles.length?'파일 업로드 중…':'저장 중…'}
@@ -1638,7 +1650,7 @@ if(LIVE){
  if(sb){
   sb.auth.onAuthStateChange(ev=>{
    if(ev==='PASSWORD_RECOVERY')setPass=true;
-   if(ev==='SIGNED_OUT'){mode='login';msg='';setPass=false}
+   if(ev==='SIGNED_OUT'){initRemember();mode='login';msg='';setPass=false}
    if(['SIGNED_IN','SIGNED_OUT','PASSWORD_RECOVERY'].includes(ev)&&!authState.busy)setTimeout(loadRemote,0);
   });
   loadRemote();

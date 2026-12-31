@@ -3,6 +3,11 @@ const js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</s
 const m=new Map(),localStorage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}
 const window={},location={hash:'#/b/files/국어'},addEventListener=()=>{},document={addEventListener,querySelector:()=>({addEventListener,showModal(){}})}
 eval(js.slice(0,js.indexOf("addEventListener('popstate'"))+`
+assert(validNick('우리쌤'));assert(!validNick('IlIl01'));assert(!validNick('가가가가'));assert(!validNick('학교학교학교'))
+assert(!loginCard().includes('name="remember" checked'))
+rememberEmail('example@jbedu.kr');initRemember();assert(loginCard().includes('example@jbedu.kr'));assert(authState.remember)
+rememberEmail('');initRemember();assert(!loginCard().includes('example@jbedu.kr'));assert(!authState.remember)
+assert(!home().includes('name="anon"'));assert(channelNav('talk').includes('익명 제보함'))
 draw=()=>{};dlg=x=>html=x;let html='';
 filt=roomChoice();assert.equal(filt,'국어')
 assert(board('files').includes('파일명'));assert(home().includes('오늘 인기'))
