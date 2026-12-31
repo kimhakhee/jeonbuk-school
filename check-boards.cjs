@@ -35,7 +35,7 @@ for(const k of ['grade','files']){
   }
 }
 for(const k of ['work','qna','meet']){
-  cur='#/b/'+k;filt=roomChoice();assert.equal(filt,k==='meet'?S.me.r:'전체');
+  cur='#/b/'+k;filt=roomChoice();assert.equal(filt,'전체');
   write(k);assert(html.includes('name="k"'));assert(board(k).includes('글쓰기'));
 }
 const data={body:'**굵게** ==강조==',tags:'#단원',source:'직접 제작',solved:'',grade:'3학년'};
@@ -60,5 +60,21 @@ assert(!home().match(/data-order|data-pin/));
 S.posts.push({...p,no:1,id:'nt1',t:'저작권 안내'});
 searchBoard='';assert(searchView('저작권').includes('#/p/nt1'));
 assert(channelNav('files').includes('스크랩 보관함'));
+const reg=REG.find(x=>x!==S.me.r);
+const remote={...p,b:'meet',id:'out',k:reg,t:'타시군모임'};
+assert(boardAside([remote]).includes('타시군모임'));
+const nearby={...remote,id:'near',k:S.me.r,t:'내시군모임'};
+assert(boardAside([remote,nearby]).includes('내시군모임'));
+assert(!boardAside([remote,nearby]).includes('타시군모임'));
+cur='#/b/meet';filt=roomChoice();write('meet');assert(html.includes(S.me.r+'<')&&html.includes('selected'));
+putPref('edit:test',{x:'수정'});wfExistingFiles=[];wfRemovedPaths=['old'];wfStagedFiles=[{name:'new.pdf'}];
+resetEditedPost({elements:{pid:{value:'test'}},dataset:{}});
+assert.equal(readPref('edit:test',null),null);assert.deepEqual(wfExistingFiles,p.files);
+assert.equal(wfStagedFiles.length+wfRemovedPaths.length,0);assert(html.includes('원문으로'));
+location.hash=cur;scrollY=481;enterWriter();const visitToken=history.state.jbsWrite;
+enterWriter();assert.equal(history.state.jbsWrite,visitToken);
+writer={dataset:{busy:'1'}};history.state=null;syncHash();assert.equal(history.state.jbsWrite,visitToken);
+delete writer.dataset.busy;history.state=null;scrollY=0;syncHash();assert.equal(scrollY,481);assert.equal(writer,null);
+enterWriter();writer={dataset:{}};finishWriter();assert(!history.state?.jbsWrite);
 console.log('PASS',B.grade.rooms.length,B.files.rooms.length);
 `);
