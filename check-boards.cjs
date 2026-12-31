@@ -19,7 +19,7 @@ assert.equal(normFiles('업무·서식').room,'행정');
 draw=()=>{};openWriter=x=>html=x;let html='';
 assert(!home().includes('data-filt='));assert(!home().includes('글 말머리'));
 for(const lv of ['중등','고등'])assert(!SUB_TAGS[lv].some(x=>x.endsWith('학년')));
-write('talk');assert(!html.includes('name="k"'));assert(html.includes('미리보기'));
+write('talk');assert(!html.includes('name="k"'));assert(!html.includes('미리보기'));
 for(const boardId of ['qna','meet']){write(boardId);assert(!html.includes('name="no"'));assert(!html.includes('name="noAll"'))}
 
 const oldRole=S.me.role;S.me.role='admin';
@@ -35,7 +35,7 @@ for(const k of ['grade','files']){
   }
 }
 for(const k of ['work','qna','meet']){
-  cur='#/b/'+k;filt=roomChoice();assert.equal(filt,'전체');
+  cur='#/b/'+k;filt=roomChoice();assert.equal(filt,k==='meet'?S.me.r:'전체');
   write(k);assert(html.includes('name="k"'));assert(board(k).includes('글쓰기'));
 }
 const data={body:'**굵게** ==강조==',tags:'#단원',source:'직접 제작',solved:'',grade:'3학년'};
@@ -46,8 +46,7 @@ assert(matchesSearch(p,'가나다'));assert(matchesSearch(p,'PDF   자료'));ass
 p.b='qna';p.k='학급운영';S.posts.push(p);
 resolvePost('test','cm1');assert.equal(statusOf(p),'해결 완료');
 resolvePost('test','');assert.equal(statusOf(p),'답변 대기');
-putPref('favs',[['files','초등'],['work','']]);assert(favorites().includes('자료실 · 초등'));
-authState.user={id:'another'};assert(!favorites());
+assert(!channelNav('talk').includes('즐겨찾기'));authState.user={id:'another'};
 const f={id:'cf',elements:{x:{value:'자동임시저장'},k:{value:'일상'}}};
 storeDraft(f);f.elements.x.value='';assert(autoRestoreDraft(f,'talk',''));assert.equal(f.elements.x.value,'자동임시저장');
 const edit={id:'wf',dataset:{version:'1'},elements:{pid:{value:'post9'},b:{value:'talk'},x:{value:'수정 본문'}}};
@@ -56,5 +55,10 @@ edit.dataset.version='2';assert(!autoRestoreDraft(edit,'talk'));
 assert(rowp({...p,b:'files'}).includes('가나다.pdf'));
 closeSheet=()=>{};cur='#/search/pdf';lim=45;searchBoard='files';go('#/p/test');assert.equal(scrollY,0);go(originList.url,true);assert.equal(scrollY,325);assert.equal(lim,45);assert.equal(searchBoard,'files');
 stageFiles([{name:'image.png',size:100}]);assert.equal(wfStagedFiles.length,1);
+assert(!board('files').match(/kindSel|data-order|data-pin/));
+assert(!home().match(/data-order|data-pin/));
+S.posts.push({...p,no:1,id:'nt1',t:'저작권 안내'});
+searchBoard='';assert(searchView('저작권').includes('#/p/nt1'));
+assert(channelNav('files').includes('스크랩 보관함'));
 console.log('PASS',B.grade.rooms.length,B.files.rooms.length);
 `);
