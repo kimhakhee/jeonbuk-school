@@ -1,7 +1,8 @@
 const fs=require('fs'),assert=require('assert/strict');
 const js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 const m=new Map(),localStorage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
-const window={},location={hash:'#/b/files/초등'},addEventListener=()=>{},document={addEventListener,querySelector:()=>({elements:{},addEventListener,showModal(){}})};
+const history={replaceState(s){this.state=s},pushState(s){this.state=s}},self={},top=self;let scrollY=325;const scrollTo=(x,y)=>{scrollY=y};
+const window={},location={hash:'#/b/files/초등'},addEventListener=()=>{},document={addEventListener,querySelector:()=>({elements:{},dataset:{},addEventListener,showModal(){}})};
 eval(js.slice(0,js.indexOf("addEventListener('popstate'"))+`
 assert(validNick('우리쌤'));assert(!validNick('전북쌤'));assert(!validNick('IlIl01'));assert(!validNick('가가가가'));assert(!validNick('학교학교학교'));
 assert(!loginCard().includes('name="remember" checked'));
@@ -41,7 +42,7 @@ const data={body:'**굵게** ==강조==',tags:'#단원',source:'직접 제작',s
 assert.deepEqual(unpack(pack(data)),data);
 assert(rich(pack(data)).includes('<strong>굵게</strong>'));
 const p={id:'test',x:pack(data),b:'files',k:'초등 · 3학년',t:'자료',files:[{name:'가나다.pdf',ext:'pdf'}],own:true,cm:[]};
-assert(matchesSearch(p,'가나다'));
+assert(matchesSearch(p,'가나다'));assert(matchesSearch(p,'PDF   자료'));assert(!matchesSearch(p,'PDF 수학'));
 p.b='qna';p.k='학급운영';S.posts.push(p);
 resolvePost('test','cm1');assert.equal(statusOf(p),'해결 완료');
 resolvePost('test','');assert.equal(statusOf(p),'답변 대기');
@@ -49,5 +50,11 @@ putPref('favs',[['files','초등'],['work','']]);assert(favorites().includes('�
 authState.user={id:'another'};assert(!favorites());
 const f={id:'cf',elements:{x:{value:'자동임시저장'},k:{value:'일상'}}};
 storeDraft(f);f.elements.x.value='';assert(autoRestoreDraft(f,'talk',''));assert.equal(f.elements.x.value,'자동임시저장');
+const edit={id:'wf',dataset:{version:'1'},elements:{pid:{value:'post9'},b:{value:'talk'},x:{value:'수정 본문'}}};
+storeDraft(edit);edit.elements.x.value='';assert(autoRestoreDraft(edit,'talk'));assert.equal(edit.elements.x.value,'수정 본문');
+edit.dataset.version='2';assert(!autoRestoreDraft(edit,'talk'));
+assert(rowp({...p,b:'files'}).includes('가나다.pdf'));
+closeSheet=()=>{};cur='#/search/pdf';lim=45;searchBoard='files';go('#/p/test');assert.equal(scrollY,0);go(originList.url,true);assert.equal(scrollY,325);assert.equal(lim,45);assert.equal(searchBoard,'files');
+stageFiles([{name:'image.png',size:100}]);assert.equal(wfStagedFiles.length,1);
 console.log('PASS',B.grade.rooms.length,B.files.rooms.length);
 `);
