@@ -34,10 +34,27 @@ for(const k of ['grade','files']){
     assert(board(k).includes('글쓰기'));assert(channelNav(k).includes(roomPath(k,rm)));
   }
 }
-for(const k of ['work','qna','meet']){
+for(const k of ['qna','meet']){
   cur='#/b/'+k;filt=roomChoice();assert.equal(filt,'전체');
   write(k);assert(html.includes('name="k"'));assert(board(k).includes('글쓰기'));
 }
+// 업무가방 게시판 제거: 메뉴·홈·검색·글쓰기 어디에도 노출되지 않고, 옛 글·옛 주소는 자료실로 안전하게 이어진다.
+assert(!('work' in B));assert.deepEqual(Object.keys(B),['talk','grade','qna','files','meet']);
+assert(!fs.readFileSync('index.html','utf8').includes('i-work'));
+assert(seed.every(p=>B[p.b]));assert(!S.posts.some(p=>p.id==='n_work'));
+for(const k of Object.keys(B)){const nav=channelNav(k);assert(!nav.includes('업무가방')&&!nav.includes('#/b/work'))}
+assert(!home().includes('업무가방'));assert(!board('files').includes('업무가방'));assert(!searchView('선생님').includes('업무가방'));
+cur='#/b/files';write('files');assert(!html.includes('업무가방'));assert(html.includes('name="b" value="files"'));
+write('work');assert(!html.includes('업무가방'));assert(html.includes(B.talk.n));
+cur='#/b/work';assert(redirectRetired());assert.equal(cur,'#/b/files');
+cur='#/b/work/교무';assert(redirectRetired());assert.equal(cur,'#/b/files');
+cur='#/b/files';assert(!redirectRetired());
+const legacy=mapPostRow({id:'lw1',board:'work',category:'에듀파인·예산',title:'품의 확인',body:'본문',created_at:new Date().toISOString(),updated_at:new Date().toISOString(),author_name:'꼼꼼노트',author_region:'완주'});
+assert.equal(legacy.b,'files');assert.equal(boardKey('work'),'files');assert.equal(boardKey('files'),'files');assert.equal(boardKey('nope'),'talk');
+assert(rowp(legacy).includes('에듀파인·예산')&&rowp(legacy).includes('tag c4'));assert(post(legacy).includes('자료실'));assert(!post(legacy).includes('업무가방'));
+S.posts.push(legacy);originList=null;assert(detail('lw1').includes('품의 확인')&&detail('lw1').includes('#/b/files'));
+write('files',legacy);assert(html.includes('에듀파인·예산'));assert(html.includes('name="b" value="files"'));
+S.posts.pop();cur='#/';
 const data={body:'**굵게** ==강조==',tags:'#단원',source:'직접 제작',solved:'',grade:'3학년'};
 assert.deepEqual(unpack(pack(data)),data);
 assert(rich(pack(data)).includes('<strong>굵게</strong>'));
