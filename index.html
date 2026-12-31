@@ -271,6 +271,7 @@ dialog label.chk{display:flex;align-items:center;gap:9px;cursor:pointer;margin-t
 dialog label.chk input{width:19px;height:19px;accent-color:var(--rose);flex:none}
 
 footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
+#footNote{font-size:inherit}
 .legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
 .legal button{color:var(--sub);font-size:13.5px;padding:3px 0;text-decoration:underline;text-underline-offset:3px}
 .legal button:hover{color:var(--rose-d)}
@@ -368,8 +369,10 @@ footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
 .tt .fileTitle{min-width:0;overflow:hidden}@media(min-width:901px){.fileTitle b{display:block}}.fileTitle small{display:block}.fileTitle small{font-size:13px;color:inherit;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
 @media(max-width:899px){
   .wrap{padding-inline:14px}
-  .logo,.art h1,.post h3{font-size:18px;line-height:1.4}
+  .logo{font-size:20px;line-height:1.4}
+  .art h1,.post h3{font-size:18px;line-height:1.4}
   .phead h1{font-size:19px}
+  .phead h1.talk-title{font-size:17px;font-weight:600;letter-spacing:-.02em}
   .tt b,.cm p,.replies a.rline{font-size:15px;line-height:1.6}
   .art .txt,.post .txt,#wf .paper textarea,.compose textarea{font-size:16px;line-height:1.6}
   .who,.bm .nm,.replies .rline b,.chips a,.chips button,.slim-sel{font-size:13px}
@@ -925,7 +928,7 @@ function home(){
   ${channelNav('talk')}
   <section class="stream">
   ${mTodoBar()}
-  <div class="phead"><div><h1>도란도란</h1></div></div>
+  <div class="phead"><div><h1 class="talk-title">도란도란</h1></div></div>
   ${notices.length?`<a class="bulletin" href="#/p/${notices[0].id}"><b>공지</b><span>${E(notices[0].t||notices[0].x)}</span><span class="meta">보기 →</span></a>`:''}
   <form class="card compose" id="cf"><div class="row">${av(S.me.a)}<textarea name="x" maxlength="5000" required aria-label="도란도란 글쓰기" placeholder="오늘 교실에서 어떤 일이 있었나요? 편하게 남겨 보세요."></textarea></div>
   <div class="compose-foot">
