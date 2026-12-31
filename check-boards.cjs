@@ -1,32 +1,43 @@
-const fs=require('fs'),assert=require('assert/strict')
-const js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0]
-const m=new Map(),localStorage={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}
-const window={},location={hash:'#/b/files/국어'},addEventListener=()=>{},document={addEventListener,querySelector:()=>({addEventListener,showModal(){}})}
+const fs=require('fs'),assert=require('assert/strict');
+const js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
+const m=new Map(),localStorage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
+const window={},location={hash:'#/b/files/초등'},addEventListener=()=>{},document={addEventListener,querySelector:()=>({addEventListener,showModal(){}})};
 eval(js.slice(0,js.indexOf("addEventListener('popstate'"))+`
-assert(validNick('우리쌤'));assert(!validNick('전북쌤'));assert(!validNick('IlIl01'));assert(!validNick('가가가가'));assert(!validNick('학교학교학교'))
-assert(!loginCard().includes('name="remember" checked'))
-rememberEmail('example@jbedu.kr');initRemember();assert(loginCard().includes('example@jbedu.kr'));assert(authState.remember)
-rememberEmail('');initRemember();assert(!loginCard().includes('example@jbedu.kr'));assert(!authState.remember)
-assert(!home().includes('name="anon"'));assert(channelNav('talk').includes('익명 제보함'))
+assert(validNick('우리쌤'));assert(!validNick('전북쌤'));assert(!validNick('IlIl01'));assert(!validNick('가가가가'));assert(!validNick('학교학교학교'));
+assert(!loginCard().includes('name="remember" checked'));
+rememberEmail('example@jbedu.kr');initRemember();assert(loginCard().includes('example@jbedu.kr'));assert(authState.remember);
+rememberEmail('');initRemember();assert(!loginCard().includes('example@jbedu.kr'));assert(!authState.remember);
+assert(!home().includes('name="anon"'));assert(channelNav('talk').includes('익명 제보함'));
+assert(mTodoBar().includes('생활기록부 한 번 더 살펴보기'));
+assert.deepEqual(B.grade.rooms,['유치원','초등','중등','고등']);
+assert.deepEqual(B.files.rooms,['유치원','초등','중등','고등','행정']);
+assert.equal(normSchool('초등학교 · 3학년').room,'초등');
+assert.equal(normSchool('초등학교 · 3학년').sub,'3학년');
+assert.equal(normFiles('국어').room,'초등');
+assert.equal(normFiles('업무·서식').room,'행정');
 draw=()=>{};dlg=x=>html=x;let html='';
-filt=roomChoice();assert.equal(filt,'국어')
-assert(board('files').includes('파일명'));assert(home().includes('오늘 인기'))
-for(const k of Object.keys(B)){
- if(k==='talk')continue
- for(const c of (k==='grade'?classes():B[k].cat)){
- cur=roomPath(k,c);filt=roomChoice();assert.equal(filt,c)
- write(k);assert(html.includes('초안 불러오기'));assert(html.includes('name="k" value="'+c+'"'));assert(!html.includes('분류 변경'))
- assert(board(k).includes('글쓰기'));assert(channelNav(k).includes(roomPath(k,c)))
- }}
-const data={body:'**굵게** ==강조==',tags:'#단원',source:'교사',solved:'',grade:'1학년'}
-assert.deepEqual(unpack(pack(data)),data)
-assert(rich(pack(data)).includes('<strong>굵게</strong>'))
-const p={id:'test',x:pack(data),b:'files',files:[{name:'가나다.pdf',ext:'pdf'}],own:true,cm:[]}
-assert(matches(p,'가나다','파일명'));assert(matches(p,'단원','태그'));gradeFilter='1학년';kindFilter='PDF';assert(filtered(p));gradeFilter='2학년';assert(!filtered(p))
-p.b='qna';S.posts.push(p);resolvePost('test','cm1');assert.equal(statusOf(p),'해결 완료');resolvePost('test','');assert.equal(statusOf(p),'답변 대기')
-putPref('favs',[['files','국어']]);assert(favorites().includes('국어'));authState.user={id:'another'};assert(!favorites())
-const f={id:'cf',elements:{x:{value:'임시저장'},k:{value:'일상'},anon:{type:'checkbox',checked:true}},querySelector:()=>null}
-toast=()=>{};storeDraft(f);f.elements.x.value='';recover(f);assert.equal(f.elements.x.value,'임시저장')
-authState.user={id:'other'};assert(!readPref('quick',null))
-console.log('PASS',classes().length,B.files.cat.length)
-`)
+for(const k of ['grade','files']){
+  for(const rm of B[k].rooms){
+    cur=roomPath(k,rm);filt=roomChoice();assert.equal(filt,rm);
+    write(k);assert(html.includes('name="room" value="'+rm+'"'));
+    assert(board(k).includes('글쓰기'));assert(channelNav(k).includes(roomPath(k,rm)));
+  }
+}
+for(const k of ['work','qna','meet']){
+  cur='#/b/'+k;filt=roomChoice();assert.equal(filt,'전체');
+  write(k);assert(html.includes('name="k"'));assert(board(k).includes('글쓰기'));
+}
+const data={body:'**굵게** ==강조==',tags:'#단원',source:'직접 제작',solved:'',grade:'3학년'};
+assert.deepEqual(unpack(pack(data)),data);
+assert(rich(pack(data)).includes('<strong>굵게</strong>'));
+const p={id:'test',x:pack(data),b:'files',k:'초등 · 3학년',t:'자료',files:[{name:'가나다.pdf',ext:'pdf'}],own:true,cm:[]};
+assert(matchesSearch(p,'가나다'));
+p.b='qna';p.k='학급운영';S.posts.push(p);
+resolvePost('test','cm1');assert.equal(statusOf(p),'해결 완료');
+resolvePost('test','');assert.equal(statusOf(p),'답변 대기');
+putPref('favs',[['files','초등'],['work','']]);assert(favorites().includes('자료실 · 초등'));
+authState.user={id:'another'};assert(!favorites());
+const f={id:'cf',elements:{x:{value:'자동임시저장'},k:{value:'일상'}}};
+storeDraft(f);f.elements.x.value='';assert(autoRestoreDraft(f,'talk',''));assert.equal(f.elements.x.value,'자동임시저장');
+console.log('PASS',B.grade.rooms.length,B.files.rooms.length);
+`);

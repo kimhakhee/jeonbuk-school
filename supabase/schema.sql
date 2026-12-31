@@ -33,6 +33,7 @@ on conflict (domain) do nothing;
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   nickname text not null default '전북쌤' check (char_length(trim(nickname)) between 1 and 12),
+  school_level text not null default '초등' check (school_level in ('유치원','초등','중등','고등')),
   region text not null default '전주' check (region in ('전주','군산','익산','정읍','남원','김제','완주','진안','무주','장수','임실','순창','고창','부안','운영')),
   role text not null default 'member' check (role in ('member','admin')),
   status text not null default 'pending' check (status in ('pending','approved','blocked')),
