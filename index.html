@@ -16,15 +16,15 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js"></script>
 <style>
 :root{
-  --bg:#faf7f7;
+  --bg:#fbf8f5;
   --card:#ffffff;
-  --surface:#f5efef;
+  --surface:#f4efea;
   --ink:#33262b;
   --sub:#6c5860;
-  --line:#eadcdf;
-  --rose:#bf4762;
-  --rose-d:#a33850;
-  --blush:#fdebee;
+  --line:#ebded8;
+  --rose:#c24a54;
+  --rose-d:#ad3f4b;
+  --blush:#fdf0ee;
   --sage:#e6f0e8;--sage-t:#355944;
   --apricot:#ffeedd;--apricot-t:#7d491b;
   --lilac:#efeaf8;--lilac-t:#58448a;
@@ -120,7 +120,7 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 
 .bulletin{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:12px;font-size:14px}
 .bulletin:hover{border-color:#dfaab6}
-.bulletin b{color:var(--rose-d);flex:none}
+.bulletin b{flex:none}
 .bulletin span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .compose{padding:15px 16px;margin-bottom:14px}
@@ -926,7 +926,7 @@ function home(){
   <section class="stream">
   ${mTodoBar()}
   <div class="phead"><div><h1 class="talk-title">도란도란</h1></div></div>
-  ${notices.length?`<a class="bulletin" href="#/p/${notices[0].id}"><b>공지</b><span>${E(notices[0].t||notices[0].x)}</span><span class="meta">보기 →</span></a>`:''}
+  ${notices.length?`<a class="bulletin" href="#/p/${notices[0].id}"><b class="tag c2">공지</b><span>${E(notices[0].t||notices[0].x)}</span><span class="meta">보기 →</span></a>`:''}
   <form class="card compose" id="cf"><div class="row">${av(S.me.a)}<textarea name="x" maxlength="5000" required aria-label="도란도란 글쓰기" placeholder="오늘 교실에서 어떤 일이 있었나요? 편하게 남겨 보세요."></textarea></div>
   <div class="compose-foot">
   <button type="button" class="btn ghost sm" data-write="talk" aria-label="사진·파일 첨부하여 글쓰기">${I('clip')}사진·파일</button>
