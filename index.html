@@ -347,7 +347,7 @@ talk:{n:'도란도란',d:'오늘 있었던 일, 편하게 나눠요',c:0,cat:['�
 grade:{n:'우리 학교급',d:'유치원은 연령·학급별, 초등은 학년별, 중·고등은 교과별로 이야기를 나눠요',c:1,cat:levelNames},
 work:{n:'업무가방',d:'맡은 업무의 요령과 서식을 모아요',c:2,cat:['교무','연구','생활','정보','에듀파인·예산','방과후·돌봄','행사']},
 qna:{n:'묻고 답하기',d:'혼자 고민하지 말고 물어보세요',c:3,cat:['학급운영','학부모 상담','수업','나이스','복무·인사']},
-files:{n:'자료실',d:'유치원·초등·중등 수업 자료와 학급·업무 서식을 공유해요',c:4,cat:['유치원','초등교과','중등교과','전담·특수','학급경영','업무·서식','연수·정보']},
+files:{n:'자료실',d:'유치원·초등·중등 수업 자료와 학급·업무 서식을 공유해요',c:4,cat:[...legacyFiles,'유치원','초등교과','중등교과','전담·특수','학급경영','업무·서식','연수·정보']},
 meet:{n:'지역 모임',d:'전북 14개 시군의 선생님을 만나요',c:0,cat:REG}};
 
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -386,7 +386,7 @@ function roomChoice(){
  }catch{return '전체'}
 }
 const postPath=p=>roomPath(p.b,hasRoom(p.b,p.k)?p.k:'');
-const matchCategory=p=>filt==='전체'||(p.b==='grade'?(baseClass(p.k)===filt||levelOf(gradeKey(p.k))===filt):p.k===filt||(filt==='초등교과'&&legacyFiles.includes(p.k)));
+const matchCategory=p=>filt==='전체'||(p.b==='grade'?(baseClass(p.k)===filt||levelOf(gradeKey(p.k))===filt):p.k===filt);
 
 function subOptions(n,selected){
  const item=c=>`<option value="${E(n+' · '+c)}" ${selected===n+' · '+c?'selected':''}>${E(c)}</option>`;
@@ -396,7 +396,7 @@ function levelInputs(n,selected='',extraOnly=false){
  const key=selected.split(' · ').slice(0,2).join(' · '),extra=selected.split(' · ').slice(2).join(' · ');
  const label=n==='유치원'?'연령·학급':n==='초등학교'?'학년·담당':n?'교과·특수':'세부 분류';
  const other=n==='초등학교'?`<label>교과 (선택)<input class="field" name="extra" maxlength="10" list="elemSubjects" placeholder="예: 국어, 수학, 통합교과" value="${E(extra)}"></label><datalist id="elemSubjects">${opts(['국어','수학','사회','과학','영어','도덕','실과','체육','음악','미술','통합교과','창체'])}</datalist>`:
- levels[n]===secondary?`<label>대상 학년 (선택)<select class="field" name="extra"><option value="">전체·선택 안 함</option>${opts(['전 학년','1학년','2학년','3학년'],extra)}</select></label>`:'';
+ levels[n]===secondary?`<label>대상 학년 (선택)<select class="field" name="extra"><option value="">선택 안 함</option>${opts(['전 학년','1학년','2학년','3학년'],extra)}</select></label>`:'';
  if(extraOnly)return other;
  return `<label>${label}<select class="field" name="k" required ${n?'':'disabled'}><option value="">${label} 선택</option>${n?subOptions(n,key):''}</select></label>${other}`;
 }
@@ -407,7 +407,7 @@ function gradeFields(board,cat){
 }
 function fixedRoom(c){
  const key=baseClass(c);
- return `<div class="roomName"><span>${E(key)}</span><button type="button" data-unlockroom>분류 변경</button></div><input type="hidden" name="b" value="grade"><input type="hidden" name="k" value="${E(key)}">${levelInputs(levelOf(key),c,true)}`;
+ return `<div class="roomName"><span>${E(key)}</span></div><input type="hidden" name="b" value="grade"><input type="hidden" name="k" value="${E(key)}">${levelInputs(levelOf(key),c,true)}`;
 }
 
 const H=36e5,T=Date.now();
@@ -451,7 +451,7 @@ if(LIVE)S={v:3,hideEx:1,lockPreview:0,reports:[],notifs:[],posts:[],me:{a:'전�
 
 let authState={loading:LIVE,user:null,email:'',otpSent:0,busy:0,likeSet:new Set(),scrapSet:new Set(),notifs:[],adminReports:[],adminComments:[],pendingUsers:[],commentPostMap:{}};
 let feedState={offset:0,hasMore:false,loadingMore:false,boardLoaded:new Set(),searchLoaded:new Set(),detailLoading:'',detailFailed:''};
-let replyTarget={pid:'',cid:'',name:''},wfExistingFiles=[],wfRemovedPaths=[],wfStagedFiles=[],wfUnlockRoom=false;
+let replyTarget={pid:'',cid:'',name:''},wfExistingFiles=[],wfRemovedPaths=[],wfStagedFiles=[];
 const signedCache=new Map();
 
 let warned=0;
@@ -595,14 +595,14 @@ function boardAside(vp=visible().sort((a,b)=>b.ts-a.ts)){
 function home(active='talk'){
  const vp=visible().sort((a,b)=>b.ts-a.ts),notices=vp.filter(p=>p.no&&(p.b==='talk'||p.k==='공지'));
  const a=inB('talk'),cats=B.talk.cat;
- const canMore=a.length>lim||(LIVE&&!bq&&feedState.hasMore&&a.length>=Math.min(lim,10));
+ const canMore=a.length>lim||pageMore();
  return `<div class="lounge">
  ${channelNav(active)}
  <section class="stream">
  <a class="welcome" href="#/b/grade"><div><small>전북스쿨 · 우리 학교급</small><strong>같은 학교급 선생님들과 <em>수업 이야기</em>를 나눠요</strong></div><b>바로가기 →</b></a>
  ${mTodoBar()}
  <div class="sh"><h1>도란도란</h1></div>
- <div class="order">${chips([['new','최신순'],['hot','공감순'],['cm','댓글순']],bs,'order')}<select aria-label="분류 필터" id="talkFilter"><option value="전체" ${filt==='전체'?'selected':''}>전체 분류</option>${cats.map(x=>`<option value="${E(x)}" ${x===filt?'selected':''}>${E(x)}</option>`).join('')}</select></div>
+ <div class="order">${chips([['new','최신순'],['hot','공감순'],['cm','댓글순']],bs,'order')}<select aria-label="분류 필터" id="talkFilter"><option value="전체" ${filt==='전체'?'selected':''}>분류 해제</option>${cats.map(x=>`<option value="${E(x)}" ${x===filt?'selected':''}>${E(x)}</option>`).join('')}</select></div>
  ${notices.length?`<a class="bulletin" href="#/p/${notices[0].id}"><b>공지</b><span>${E(notices[0].t||notices[0].x)}</span>자세히 →</a>`:''}
  <form class="search" id="bf" role="search">${I('search')}<input name="q" value="${E(bq)}" aria-label="도란도란 검색" placeholder="도란도란 검색">${bq?'<button type="button" data-clear>지우기</button>':''}<button class="ib" aria-label="검색">검색</button></form>
  <form class="card compose" id="cf"><div class="row">${av(S.me.a)}<textarea name="x" maxlength="1000" required aria-label="도란도란 글쓰기" placeholder="오늘 교실에서 어떤 일이 있었나요?"></textarea></div>
@@ -621,21 +621,12 @@ function replyBox(p){
  <form class="rform" data-reply data-id="${p.id}">${av(S.me.a)}<div class="rinput"><input class="field" name="x" required maxlength="500" aria-label="댓글" placeholder="댓글을 입력하세요"><button aria-label="댓글 등록">↑</button></div><label class="chk-pill"><input type="checkbox" name="anon"><span>익명</span></label></form></div>`;
 }
 
-function subNavBar(k){
- if(k==='grade'){
-  const lvl=levelOf(filt)||(levelNames.includes(filt)?filt:'');
-  const top=`<div class="chips"><a href="${roomPath('grade')}" class="${filt==='전체'?'on':''}">전체</a>${levelNames.map(n=>`<a href="${roomPath('grade',n)}" class="${lvl===n?'on':''}">${E(n)}</a>`).join('')}</div>`;
-  const sub=lvl?`<div class="chips"><a href="${roomPath('grade',lvl)}" class="${filt===lvl?'on':''}">${E(lvl)} 전체</a>${levels[lvl].map(c=>`<a href="${roomPath('grade',lvl+' · '+c)}" class="${filt===lvl+' · '+c?'on':''}">${E(c)}</a>`).join('')}</div>`:'';
-  return `<div class="subgrades">${top}${sub}</div>`;
- }
- return `<div class="subgrades"><div class="chips"><a href="${roomPath(k)}" class="${filt==='전체'?'on':''}">전체</a>${B[k].cat.map(c=>`<a href="${roomPath(k,c)}" class="${filt===c?'on':''}">${E(c)}</a>`).join('')}</div></div>`;
-}
 function board(k){
  if(k==='talk')return home();
  const b=B[k],a=inB(k),n=visible().filter(p=>p.b==k&&p.no&&!bq&&(matchCategory(p)||p.k==='공지'));
  const title=filt==='전체'?b.n:(k==='grade'?filt:b.n+' · '+filt);
- const canMore=a.length>lim||(LIVE&&!bq&&feedState.hasMore&&a.length>=Math.min(lim,10));
- const top=`<div class="row sb">${head(E(title),b.d)}<button class="btn" data-write="${k}">${I('pen')}글쓰기</button></div>${subNavBar(k)}<div class="tool"><span class="meta">게시글 ${a.length+n.length}개</span><form class="search" id="bf" role="search"><input name="q" value="${E(bq)}" aria-label="이 게시판에서 검색" placeholder="이 게시판에서 검색"><button class="ib" aria-label="검색">${I('search')}</button></form><select id="bsort" aria-label="정렬">${[['new','최신순'],['hot','공감순'],['cm','댓글순']].map(o=>`<option value="${o[0]}" ${bs==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>${bq?`<p class="meta">‘${E(bq)}’ 검색 결과 ${a.length}개 <button class="btn soft sm" data-clear style="margin-left:8px">검색 지우기</button></p>`:''}`;
+ const canMore=a.length>lim||pageMore();
+ const top=`<div class="row sb">${head(E(title),b.d)}<button class="btn" data-write="${k}">${I('pen')}글쓰기</button></div><div class="tool"><span class="meta">게시글 ${a.length+n.length}개</span><form class="search" id="bf" role="search"><input name="q" value="${E(bq)}" aria-label="이 게시판에서 검색" placeholder="이 게시판에서 검색"><button class="ib" aria-label="검색">${I('search')}</button></form><select id="bsort" aria-label="정렬">${[['new','최신순'],['hot','공감순'],['cm','댓글순']].map(o=>`<option value="${o[0]}" ${bs==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>${bq?`<p class="meta">‘${E(bq)}’ 검색 결과 ${a.length}개 <button class="btn soft sm" data-clear style="margin-left:8px">검색 지우기</button></p>`:''}`;
  const more=canMore?`<button class="btn soft" data-more style="width:100%" ${feedState.loadingMore?'disabled':''}>${feedState.loadingMore?'불러오는 중…':'더 보기'}</button>`:'';
  const none=`<div class="card empty"><p>${bq?'찾는 글이 없어요. 다른 낱말로 검색해 보세요.':'아직 글이 없어요. 첫 글을 남겨 보세요.'}</p></div>`;
  return top+(n.length+a.length?`<div class="bl">${[...n,...a.slice(0,lim)].map(rowp).join('')}</div>`:'')+(a.length||n.length?'':none)+more;
@@ -699,7 +690,7 @@ function updateBellUI(){
 
 function draw(){
  const locked=isLocked(),[view,boardId]=route();
- const front=!locked&&(!view||(view==='b'&&boardId==='talk'));
+ const parentView=view==="b"&&B[boardId]&&boardId!=="talk"&&!hasRoom(boardId,roomChoice());const front=!locked&&(parentView||!view||(view==='b'&&boardId==='talk'));
  const side=!locked&&['b','all','scrap','p','search','admin'].includes(view),shell=front||side;
  document.body.classList.toggle('landing',shell);
  const globalSearch=$('#globalSearch');globalSearch.hidden=!shell||view==='search';
@@ -712,15 +703,15 @@ function draw(){
  $('#footNote').textContent=LIVE?'전북교육청 웹메일 인증 교사에게만 공개됩니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
  if(locked){$('#app').innerHTML=gateView();return}
  let [r,v]=route();let h;
- if(r=='b'&&B[v])h=board(v);else if(r=='p')h=detail(v);else if(r=='admin')h=adminView();
+ if(parentView){filt="전체";h=home(v)}else if(r=='b'&&B[v])h=board(v);else if(r=='p')h=detail(v);else if(r=='admin')h=adminView();
  else if(r=='scrap')h=head('스크랩 보관함','다시 보고 싶은 글을 모아 두었어요')+list(visible().filter(p=>p.sc),'글 아래 책갈피를 누르면 여기에 모여요.');
- else if(r=='search'){let q='';try{q=decodeURIComponent(v||'')}catch(e){}const a=visible().filter(p=>!p.no&&(p.t+' '+p.x+' '+p.k+' '+p.r+' '+p.a).toLowerCase().includes(q.toLowerCase()));h=head('검색 결과',`‘${E(q)}’에 대한 글 ${a.length}개`)+`<div class="card" style="padding:6px">${sform(q)}</div>`+list([...a].sort((x,y)=>y.ts-x.ts),'찾는 글이 없어요. 다른 낱말로 검색해 보세요.')}
+ else if(r=='search'){let q='';try{q=decodeURIComponent(v||'')}catch(e){}const a=visible().filter(p=>!p.no&&(p.t+' '+p.x+' '+p.k+' '+p.r+' '+p.a).toLowerCase().includes(q.toLowerCase()));h=head('검색 결과',`‘${E(q)}’에 대한 글 ${a.length}개`)+`<div class="card" style="padding:6px">${sform(q)}</div>`+list([...a].sort((x,y)=>y.ts-x.ts).slice(0,lim),'찾는 글이 없어요. 다른 낱말로 검색해 보세요.')+((a.length>lim||pageMore())?'<button class="btn soft" data-more>더 보기</button>':'')}
  else h=home();
  if(side&&!front){
   const active=r==='b'?v:r==='p'?visible().find(p=>p.id==v)?.b:r;
   h='<div class="lounge inside">'+channelNav(active)+'<section class="boardpane">'+h+'</section>'+boardAside()+'</div>';
  }
- $('#app').innerHTML=h;
+ $('#app').innerHTML=h;if(parentView&&matchMedia("(max-width:899px)").matches)mobileBoards(v);
  const currentLink=$('.channels a[aria-current]');
  if(currentLink&&currentLink.offsetParent&&currentLink.offsetTop>$('.channels').clientHeight-48)$('.channels').scrollTop=currentLink.offsetTop-140;
  if(front)document.querySelectorAll('#cf,[data-reply]').forEach(form=>{const draft=drafts.get(form.dataset.id||'main');if(draft){form.elements.x.value=draft[0];if(draft[1]&&form.elements.k)form.elements.k.value=draft[1];if(form.elements.anon)form.elements.anon.checked=Boolean(draft[2])}});
@@ -728,7 +719,7 @@ function draw(){
  $('#me').innerHTML=av(S.me.a);
  $('#nav').innerHTML=Object.entries(B).map(([k,b])=>`<a href="#/b/${k}" class="${r=='b'&&v==k?'on':''}">${b.n}</a>`).join('');
  const tab=(href,i,n,on)=>`<a href="${href}" class="${on?'on':''}">${I(i)}${n}</a>`;
- $('#tabs').innerHTML=tab('#/','home','홈',!route()[0]||(route()[0]==='b'&&route()[1]==='talk'))+`<button type="button" class="${r==='b'&&v==='grade'?'on':''}" data-boards="grade">${I('grade')}우리 학교급</button>`+`<button type="button" class="w" data-write="${r=='b'&&B[v]?v:'talk'}">${I('pen')}글쓰기</button>`+`<button type="button" class="${r==='b'&&v==='work'?'on':''}" data-boards="work">${I('work')}업무가방</button>`+`<button type="button" data-menu>${I('all')}메뉴</button>`;
+ $('#tabs').innerHTML=tab('#/','home','홈',!route()[0]||(route()[0]==='b'&&route()[1]==='talk'))+`<button type="button" class="${r==='b'&&v==='grade'?'on':''}" data-boards="grade">${I('grade')}우리 학교급</button>`+`<button type="button" class="w" data-write="${!parentView&&r=='b'&&B[v]?v:'talk'}">${I('pen')}글쓰기</button>`+`<button type="button" class="${r==='b'&&v==='work'?'on':''}" data-boards="work">${I('work')}업무가방</button>`+`<button type="button" data-menu>${I('all')}메뉴</button>`;
  hydrateSignedUrls();
 }
 
@@ -759,29 +750,29 @@ function renderWfFileList(){
  ];
  box.innerHTML=items.join('');
 }
-function write(k,p,forceUnlock=false){
+function write(k,p){
  const current=route()[0]==='p'?visible().find(q=>q.id===route()[1]):null;
  if(!p&&current)k=current.b;
  if(!B[k])k='talk';
  const cat=p?p.k:current?current.k:k==='talk'?(B[k].cat.includes(filt)?filt:B[k].cat[0]):roomChoice();
- wfUnlockRoom=forceUnlock;
- if(!forceUnlock){
+ if(!p&&k!=='talk'&&!hasRoom(k,cat))return toast('먼저 세부 분류를 선택해 주세요.');
+
   wfExistingFiles=p&&Array.isArray(p.files)?[...p.files]:[];
   wfRemovedPaths=[];
   wfStagedFiles=[];
- }
- const lockedRoom=!p&&!forceUnlock&&hasRoom(k,cat);
- const pinned=lockedRoom?(k==='grade'?fixedRoom(gradeKey(cat)):`<div class="roomName"><span>${E(roomTitle(k,cat))}</span><button type="button" data-unlockroom>분류 변경</button></div><input type="hidden" name="b" value="${E(k)}"><input type="hidden" name="k" value="${E(cat)}">`):'';
+ const lockedRoom=hasRoom(k,cat);
+
+ const pinned=lockedRoom?(k==='grade'?fixedRoom(gradeKey(cat)):`<div class="roomName"><span>${E(roomTitle(k,cat))}</span></div><input type="hidden" name="b" value="${E(k)}"><input type="hidden" name="k" value="${E(cat)}">`):'';
  const isAllNotice=Boolean(p&&p.no&&p.k==='공지');
- dlg(`<form id="wf" data-editid="${p?E(p.id):''}">${dh(p?'글 수정':'글쓰기')}<input type="hidden" name="pid" value="${p?E(p.id):''}">${lockedRoom?pinned:`<label>게시판<select class="field" name="b">${Object.entries(B).map(([i,b])=>`<option value="${i}" ${i==k?'selected':''}>${b.n}</option>`).join('')}</select></label><div id="categoryFields">${gradeFields(k,isAllNotice?'':cat)}</div>`}
+ dlg(`<form id="wf" data-editid="${p?E(p.id):''}">${dh(p?'글 수정':'글쓰기')}<input type="hidden" name="pid" value="${p?E(p.id):''}">${lockedRoom?pinned:`<input type="hidden" name="b" value="${E(k)}"><div id="categoryFields">${gradeFields(k,isAllNotice?"":cat)}</div>`}
  <label>제목${k==='talk'?' (선택)':''}<input class="field" name="t" maxlength="80" value="${p?E(p.t):''}" ${k=='talk'?'':'required'} placeholder="${k==='talk'?'제목을 비워 두면 본문만 표시돼요':''}"></label>
  <label>내용<textarea class="field" name="x" maxlength="5000" required>${p?E(p.x):''}</textarea></label>
  <label>사진·파일 첨부 (최대 5개, 파일당 15MB 이하)<input class="field" style="padding:8px" type="file" id="wfFiles" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt"><span class="meta">이미지(jpg·png·webp·gif), 한글(hwp·hwpx), PDF, 오피스, zip, txt 지원</span></label>
  <div class="wf-files" id="wfFileList"></div>
  <label>참고·자료 링크 (선택)<input class="field" name="u" type="url" maxlength="300" placeholder="https:// (구글 드라이브, 미리캔버스, 유튜브 등)" value="${p&&p.u?E(p.u):''}"></label>
  <label class="chk"><input type="checkbox" name="anon" ${p&&p.anon?'checked':''}><span>익명 작성 (별명과 근무 지역을 숨기고 ‘익명쌤’으로 표시)</span></label>
- ${isAdmin()?`<label class="chk"><input type="checkbox" name="no" ${p&&p.no?'checked':''}><span>이 게시판 상단 공지로 고정</span></label><label class="chk" style="margin-top:6px"><input type="checkbox" name="noAll" ${!p||isAllNotice?'checked':''}><span>공지 고정 시 모든 세부 분류에 공통 표시</span></label>`:''}
- <p class="meta" style="margin:12px 0">학생·학부모·동료 교직원의 실명·사진·연락처 등 개인정보는 포함되지 않도록 확인해 주세요.</p>
+ ${isAdmin()?`<label class="chk"><input type="checkbox" name="no" ${p&&p.no?'checked':''}><span>이 게시판 상단 공지로 고정</span></label><label class="chk" style="margin-top:6px"><input type="checkbox" name="noAll" ${isAllNotice?'checked':''}><span>공지 고정 시 모든 세부 분류에 공통 표시</span></label>`:''}
+ <p class="meta" style="margin:12px 0">익명 글은 첨부파일 이름도 가립니다. 파일 내용과 문서 속성은 직접 확인해 주세요. 학생·학부모·동료 교직원의 실명·사진·연락처 등 개인정보는 포함되지 않도록 확인해 주세요.</p>
  <button class="btn" style="width:100%">${p?'저장':'올리기'}</button></form>`);
  renderWfFileList();
 }
@@ -809,10 +800,10 @@ const addLocal=o=>S.posts.unshift({id:'u'+Date.now(),t:'',u:'',files:[],a:o.anon
 function mapCommentRow(c){
  return {id:c.id,parentId:c.parent_id||null,a:c.author_name||'전북쌤',anon:c.is_anon?1:0,x:c.body||'',ts:new Date(c.created_at).getTime(),own:c.is_own?1:0,ed:c.is_edited?1:0,hid:c.is_hidden?1:0,rc:c.report_count||0};
 }
-function mapPostRow(p,prev){
+const maskFile=anon=>(file,i)=>anon?{...file,name:"첨부자료"+(i+1)+"."+file.ext}:file;function mapPostRow(p,prev){
  return {
   id:p.id,b:p.board,k:p.category,t:p.title||'',x:p.body||'',u:p.link_url||'',
-  files:Array.isArray(p.attachments)?p.attachments:[],
+  files:Array.isArray(p.attachments)?p.attachments.map(maskFile(p.is_anon)):[],
   a:p.author_name||'전북쌤',r:p.author_region||'전주',
   anon:p.is_anon?1:0,ed:p.is_edited?1:0,
   ts:new Date(p.created_at).getTime(),
@@ -858,31 +849,41 @@ async function ensurePostDetail(id){
   if(route()[0]==='p'&&route()[1]===id)draw();
  }finally{feedState.detailLoading=''}
 }
-async function loadMoreFeed(){
- if(!LIVE||!sb||feedState.loadingMore||!feedState.hasMore)return;
- feedState.loadingMore=true;draw();
+function pageScope(){
+ const [r,v]=route(),global=r==='search';
+ const k=global?'':r==='b'&&hasRoom(v,roomChoice())?v:'talk';
+ let q=global?'':bq;
+ if(global)try{q=decodeURIComponent(v||'')}catch{}
+ const cat=global||filt==='전체'?'':filt;
+ return {key:JSON.stringify([k,cat,q]),k,cat,q};
+}
+function pageMore(){return LIVE&&feedState.pages?.get(pageScope().key)?.more}
+async function ensurePage(next=false){
+ if(!LIVE||!sb||isLocked())return;
+ const state=feedState,uid=authState.user.id,{key,k,cat,q}=pageScope();
+ const pages=state.pages??=new Map(),page=pages.get(key)||{offset:0,more:true};
+ if(page.busy||!page.more||(!next&&page.offset))return;
+ pages.set(key,page);page.busy=true;
  try{
-  const {data}=await sb.from('posts_feed').select('*').eq('is_notice',false).order('created_at',{ascending:false}).range(feedState.offset,feedState.offset+PAGE_SIZE-1);
-  const rows=data||[];
+  let req=sb.from('posts_feed').select('*').eq('is_notice',false);
+  if(k)req=req.eq('board',k);
+  if(k==='grade'&&cat){
+   const old=cat.startsWith('초등학교 · ')?',category.eq."'+cat.split(' · ')[1]+'"':'';
+   req=req.or('category.eq."'+cat+'",category.like."'+cat+' · *"'+old);
+  }else if(cat)req=req.eq('category',cat);
+  const term=safeIlike(q).replace(/["*]/g,' ').trim();
+  if(term)req=req.or(['title','body','category','author_name','author_region'].map(f=>f+'.ilike."%'+term+'%"').join(','));
+  const {data,error}=await req.order('created_at',{ascending:false}).order('id',{ascending:false}).range(page.offset,page.offset+PAGE_SIZE);
+  if(state!==feedState||uid!==authState.user?.id||isLocked())return;
+  if(error)throw error;
+  page.more=data.length>PAGE_SIZE;
+  const rows=data.slice(0,PAGE_SIZE);page.offset+=rows.length;
   mergePosts(rows);
-  feedState.offset+=rows.length;
-  feedState.hasMore=rows.length===PAGE_SIZE;
-  await loadTalkPreviews(S.posts);
- }finally{feedState.loadingMore=false;draw()}
+  if(k==='talk')await loadTalkPreviews(inB(k).slice(0,lim));
+ }catch(e){toast('글을 불러오지 못했어요. 더 보기를 눌러 다시 시도해 주세요.')}
+ finally{page.busy=false;if(state===feedState&&uid===authState.user?.id&&key===pageScope().key&&['','b','search',undefined].includes(route()[0]))draw()}
 }
-async function ensureBoardPosts(k){
- if(!LIVE||!sb||isLocked()||!B[k]||feedState.boardLoaded.has(k))return;
- feedState.boardLoaded.add(k);
- const {data}=await sb.from('posts_feed').select('*').eq('board',k).order('is_notice',{ascending:false}).order('created_at',{ascending:false}).limit(80);
- if(data?.length){mergePosts(data);if(k==='talk')await loadTalkPreviews(S.posts);draw()}
-}
-async function ensureSearchPosts(q){
- const sq=safeIlike(q);
- if(!LIVE||!sb||isLocked()||!sq||feedState.searchLoaded.has(sq))return;
- feedState.searchLoaded.add(sq);
- const {data}=await sb.from('posts_feed').select('*').or(`title.ilike.%${sq}%,body.ilike.%${sq}%,category.ilike.%${sq}%,author_name.ilike.%${sq}%`).order('created_at',{ascending:false}).limit(80);
- if(data?.length){mergePosts(data);draw()}
-}
+
 async function ensureScrapPosts(){
  if(!LIVE||!sb||isLocked())return;
  const loaded=new Set(S.posts.map(p=>p.id));
@@ -893,8 +894,8 @@ async function ensureScrapPosts(){
 }
 async function refreshNotifs(){
  if(!LIVE||!sb||!authState.user||isLocked())return;
- const {data}=await sb.from('notifications').select('*').eq('user_id',authState.user.id).order('created_at',{ascending:false}).limit(30);
- authState.notifs=data||[];
+ const uid=authState.user.id;const {data,error}=await sb.from('notifications').select('*').eq('user_id',authState.user.id).order('created_at',{ascending:false}).limit(30);
+ if(error||authState.user?.id!==uid||isLocked())return;authState.notifs=data||[];
  updateBellUI();
 }
 async function loadAdminData(){
@@ -921,9 +922,9 @@ function syncRouteAsync(){
  if(!LIVE||isLocked())return;
  const [r,v]=route();
  if(r==='p'&&v)ensurePostDetail(v);
- else if(r==='b'&&B[v]&&v!=='talk')ensureBoardPosts(v);
+ else if(!r||r==='b'||r==='search')ensurePage();
  else if(r==='scrap')ensureScrapPosts();
- else if(r==='search'&&v){try{ensureSearchPosts(decodeURIComponent(v))}catch(e){}}
+
  else if(r==='admin'&&isAdmin())loadAdminData().then(draw);
 }
 
@@ -1043,13 +1044,7 @@ document.addEventListener('click',async e=>{
  if('menu' in d)return mobileBoards('');
  if(d.boards)return mobileBoards(d.boards);
  if(d.order){bs=d.order;lim=15;draw();return}
- if('unlockroom' in d){
-  const wf=$('#wf');if(!wf)return;
-  const curB=wf.elements.b?.value||'grade',tVal=wf.elements.t?.value||'',xVal=wf.elements.x?.value||'',uVal=wf.elements.u?.value||'',anVal=wf.elements.anon?.checked;
-  write(curB,null,true);
-  const nwf=$('#wf');if(nwf){nwf.elements.t.value=tVal;nwf.elements.x.value=xVal;nwf.elements.u.value=uVal;if(nwf.elements.anon)nwf.elements.anon.checked=Boolean(anVal)}
-  return;
- }
+
  if('rmexist' in d){const idx=+d.rmexist,rm=wfExistingFiles.splice(idx,1)[0];if(rm?.path)wfRemovedPaths.push(rm.path);renderWfFileList();return}
  if('rmstage' in d){wfStagedFiles.splice(+d.rmstage,1);renderWfFileList();return}
  if(d.write){
@@ -1123,12 +1118,13 @@ document.addEventListener('click',async e=>{
   if(!('ok' in d))return dlg(`${dh('이 글을 삭제할까요?')}<p class="meta">삭제한 글과 첨부파일은 되돌릴 수 없어요.</p><div class="row" style="justify-content:flex-end"><button class="btn soft" data-close>취소</button><button class="btn" data-del="${E(d.del)}" data-ok>삭제</button></div>`);
   $('#dlg').close();
   const paths=(p.files||[]).map(x=>x.path).filter(Boolean);
-  if(LIVE){const {error}=await sb.from('posts').delete().eq('id',d.del);if(error)return toast('삭제하지 못했어요');if(paths.length)sb.storage.from('attachments').remove(paths).then(()=>{})}
+  if(LIVE){const {error}=await sb.from('posts').delete().eq('id',d.del);if(error)return toast('삭제하지 못했어요');if(paths.length&&(await sb.storage.from("attachments").remove(paths)).error)alert("저장소에 첨부파일이 남아 있습니다. 관리자에게 알려 주세요.")}
   S.posts=S.posts.filter(x=>x.id!=d.del);save();toast('글을 삭제했어요');
   if(route()[0]=='p'){go(postPath(p));return}
  }
- else if('more' in d){lim+=15;if(LIVE&&feedState.hasMore)await loadMoreFeed()}
- else if('clear' in d)bq='';
+ else if('more' in d){lim+=15;if(pageMore())await ensurePage(true)}
+ else if('clear' in d){bq='';lim=15;ensurePage()}
+
  else if(d.tdel){S.todo.splice(+d.tdel,1);saveTodosRemote()}
  else return;
  save();draw();
@@ -1154,12 +1150,8 @@ document.addEventListener('change',e=>{
  if(t.name==='level'&&t.form?.getAttribute('id')==='wf'){$('#levelInputs').innerHTML=levelInputs(t.value);return}
  if(t.id=='bsort'){bs=t.value;draw();return}
  if(t.dataset.todo){S.todo[t.dataset.todo].d=t.checked?1:0;save();saveTodosRemote();draw();return}
- if(t.name=='b'&&t.form?.getAttribute('id')=='wf'){
-  $('#categoryFields').innerHTML=gradeFields(t.value,'');
-  t.form.elements.t.required=t.value!='talk';
-  t.form.elements.t.placeholder=t.value==='talk'?'제목을 비워 두면 본문만 표시돼요':'';
- }
- if(t.id==='talkFilter'){filt=t.value;lim=15;draw();const cf=$('#cf');if(cf&&cf.elements.k)cf.elements.k.value=filt==='전체'?'일상':filt}
+
+ if(t.id==='talkFilter'){filt=t.value;lim=15;ensurePage();draw();const cf=$('#cf');if(cf&&cf.elements.k)cf.elements.k.value=filt==='전체'?'일상':filt}
 });
 
 document.addEventListener('submit',e=>{e.preventDefault();submit(e.target)});
@@ -1218,7 +1210,7 @@ async function submit(f){
   authState.busy=0;if(error){draw();return toast('인증번호가 맞지 않거나 만료되었어요')}authState.otpSent=0;await loadRemote();toast('전북스쿨에 오신 것을 환영해요');return;
  }
  if(fid=='sf'){if(v.q)go('#/search/'+encodeURIComponent(v.q));return}
- if(fid=='bf'){bq=v.q;lim=15;if(LIVE&&bq)ensureSearchPosts(bq);draw();return}
+ if(fid=='bf'){bq=v.q;lim=15;ensurePage();draw();return}
  if(fid=='rf'){
   const reason=(v.reason+(v.memo?' - '+v.memo:'')).slice(0,200),kind=f.dataset.kind,tid=f.dataset.tid,pid=f.dataset.pid;
   $('#dlg').close();
@@ -1293,7 +1285,7 @@ async function submit(f){
  }
  if(fid=='wf'){
   if(f.dataset.busy)return;
-  if(!v.pid&&!wfUnlockRoom&&route()[0]==='b'&&hasRoom(route()[1],roomChoice())){v.b=route()[1];v.k=roomChoice()}
+  if(!v.pid&&route()[0]==='b'&&hasRoom(route()[1],roomChoice())){v.b=route()[1];v.k=roomChoice()}
   const no=isAdmin()&&fd.has('no')?1:0,noAll=no&&fd.has('noAll');
   if(noAll)v.k='공지';
   if(v.b==='grade'&&!noAll&&!v.k)return toast('학교급과 세부 분류를 선택해 주세요.');
@@ -1307,14 +1299,14 @@ async function submit(f){
   f.dataset.busy='1';if(sbtn){sbtn.disabled=true;sbtn.textContent=wfStagedFiles.length?'파일 업로드 중…':'저장 중…'}
   try{
    const uploaded=await uploadStagedFiles();
-   const finalFiles=[...wfExistingFiles,...uploaded].slice(0,MAX_FILES);
+   const finalFiles=[...wfExistingFiles,...uploaded].slice(0,MAX_FILES).map(maskFile(anon));
    if(id){
     if(LIVE){
      const patch={board:v.b,category:v.k,title:v.t||'',body:v.x,link_url:v.u||'',attachments:finalFiles,is_anon:anon};
      if(isAdmin())patch.is_notice=Boolean(no);
      const {error}=await sb.from('posts').update(patch).eq('id',id);
      if(error){if(uploaded.length)await sb.storage.from('attachments').remove(uploaded.map(u=>u.path));return toast('글을 수정하지 못했어요')}
-     if(wfRemovedPaths.length)sb.storage.from('attachments').remove(wfRemovedPaths).then(()=>{});
+     if(wfRemovedPaths.length&&(await sb.storage.from("attachments").remove(wfRemovedPaths)).error)alert("저장소에 첨부파일이 남아 있습니다. 관리자에게 알려 주세요.");
      await refreshPostOne(id);
     }else{
      const p=S.posts.find(q=>q.id==id);
@@ -1345,7 +1337,7 @@ function show(){
  if(!r){filt='전체';bq='';bs='new';lim=15}
  let y=0;
  if(r=='b'){if(v==lastB&&filt===roomChoice())y=pos;else{filt=roomChoice();bq='';bs='new';lim=15;lastB=v}pos=0}
- else if(r!='p'){lastB='';filt='전체'}
+ else if(r!='p'){lastB='';lim=15;bq='';filt='전체'}
  if(r!=='p')replyTarget={pid:'',cid:'',name:''};
  draw();scrollTo(0,y);
  syncRouteAsync();
@@ -1354,6 +1346,8 @@ const syncHash=()=>{const h=location.hash||'#/';if(!h.startsWith('#/'))return;if
 addEventListener('popstate',syncHash);
 addEventListener('hashchange',syncHash);
 addEventListener('focus',()=>{if(LIVE&&!isLocked())refreshNotifs()});
+setInterval(()=>{if(!document.hidden)refreshNotifs()},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshNotifs()});
 if(route()[0]=='b'){lastB=route()[1];filt=roomChoice()}
 if(LIVE){
  if(sb){
