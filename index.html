@@ -456,7 +456,7 @@ const legacyAdminFiles=['학급경영','업무·서식','연수·정보'];
 
 const B={
   talk:{n:'도란도란',d:'오늘 교실 이야기와 가벼운 안부를 나눠요',c:0,rooms:[],cat:[]},
-  grade:{n:'우리 학교급',d:'유치원·초등·중등·고등 학교급별로 수업과 학급 이야기를 나눠요',c:1,rooms:SCHOOLS,cat:SCHOOLS},
+  grade:{n:'학교급',d:'유치원·초등·중등·고등 학교급별로 수업과 학급 이야기를 나눠요',c:1,rooms:SCHOOLS,cat:SCHOOLS},
   work:{n:'업무가방',d:'맡은 학교 업무의 요령과 실무 팁을 모아요',c:2,rooms:[],cat:['교무','연구','생활','정보','에듀파인·예산','방과후·돌봄','행사']},
   qna:{n:'묻고 답하기',d:'수업·상담·행정·복무 고민을 동료 선생님께 물어보세요',c:3,rooms:[],cat:['학급운영','학부모 상담','수업','나이스','복무·인사']},
   files:{n:'자료실',d:'학교급별 수업 자료와 학급 운영 자료를 공유해요',c:4,rooms:FILE_ROOMS,cat:FILE_ROOMS},
@@ -879,7 +879,7 @@ function channelNav(active){
   return `<nav class="channels" id="channelNav" aria-label="게시판 메뉴">
   <div class="ch-head"><b>게시판 바로가기</b><button type="button" class="ib" data-sheetclose aria-label="메뉴 닫기">${I('x')}</button></div>
   <a href="#/" class="${active==='talk'?'here':''}">${I('talk')}도란도란</a>
-  <details data-bgroup="grade" ${active==='grade'||!active?'open':''}><summary>${I('grade')}우리 학교급</summary>${roomLinks('grade')}</details>
+  <details data-bgroup="grade" ${active==='grade'||!active?'open':''}><summary>${I('grade')}학교급</summary>${roomLinks('grade')}</details>
   <details data-bgroup="files" ${active==='files'?'open':''}><summary>${I('files')}자료실</summary>${roomLinks('files')}</details>
   <a href="#/b/work" class="${active==='work'?'here':''}">${I('work')}업무가방</a>
   <a href="#/b/qna" class="${active==='qna'?'here':''}">${I('qna')}묻고 답하기</a>
@@ -914,7 +914,7 @@ function boardAside(vp=visible().sort((a,b)=>b.ts-a.ts)){
   const meetPosts=(local.length?local:meetings).slice(0,5);
   return `<aside class="news">
   <section class="news-box priority"><h2><span>나의 할 일</span><span class="meta">${S.todo.filter(t=>!t.d).length}건 남음</span></h2>${todos('tf')}</section>
-  <section class="news-box" ${gradePosts.length?"":"hidden"}><h2><a href="${roomPath('grade',myLv)}">${I('grade')}<span>우리 학교급 · ${E(myLv)}</span>→</a></h2><div class="news-list">${gradePosts.map(p=>`<a href="#/p/${p.id}"><span>${E(p.t||unpack(p.x).body)}</span><small>${ago(p.ts)}</small></a>`).join('')}</div></section>
+  <section class="news-box" ${gradePosts.length?"":"hidden"}><h2><a href="${roomPath('grade',myLv)}">${I('grade')}<span>학교급 · ${E(myLv)}</span>→</a></h2><div class="news-list">${gradePosts.map(p=>`<a href="#/p/${p.id}"><span>${E(p.t||unpack(p.x).body)}</span><small>${ago(p.ts)}</small></a>`).join('')}</div></section>
   <section class="news-box" ${meetPosts.length?"":"hidden"}><h2><a href="#/b/meet">${I('meet')}<span>지역 모임 · ${E(local.length?myReg:'전북 전체')}</span>→</a></h2><div class="news-list">${meetPosts.map(p=>`<a href="#/p/${p.id}"><span>${E(p.t||unpack(p.x).body)}</span><small>${ago(p.ts)}</small></a>`).join('')}</div></section>
   </aside>`;
 }
@@ -1130,9 +1130,9 @@ function draw(){
   const tab=(href,i,n,on)=>`<a href="${href}" class="${on?'on':''}">${I(i)}${n}</a>`;
   $('#tabs').innerHTML=
     tab('#/','home','홈',!route()[0]||(route()[0]==='b'&&route()[1]==='talk'))+
-    `<button type="button" class="${r==='b'&&v==='grade'?'on':''}" data-boards="grade">${I('grade')}우리 학교급</button>`+
+    tab('#/b/meet','meet','지역모임',r==='b'&&v==='meet')+
     `<button type="button" class="w" data-write="${r==='b'&&B[v]?v:'talk'}">${I('pen')}글쓰기</button>`+
-    `<a href="#/b/work" class="${r==='b'&&v==='work'?'on':''}">${I('work')}업무가방</a>`+
+    `<button type="button" class="${r==='b'&&v==='grade'?'on':''}" data-boards="grade">${I('grade')}학교급</button>`+
     `<button type="button" data-menu>${I('all')}메뉴</button>`;
   hydrateSignedUrls();
   hydrateIcons();
