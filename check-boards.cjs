@@ -23,6 +23,8 @@ assert(!welcomeHTML.includes('rel="noopener"'));
 for(const html of [welcomeHTML,indexHTML]){assert(html.includes('property="og:image"'));assert(html.includes('<noscript>'))}
 assert(/supabase-js@2\.91\.0\/dist\/umd\/supabase\.js" integrity="sha384-[A-Za-z0-9+/]{64}" crossorigin="anonymous"/.test(indexHTML));
 assert(welcomeHTML.includes('noindex,nofollow'));
+for(const html of [welcomeHTML,indexHTML]){assert(html.includes('전북 교사 광장입니다.')&&!html.includes('전라북도 교사 광장'));assert(html.includes('교육청 공식 사이트가 아닌 교사들의 자발적 커뮤니티입니다.'));assert(html.includes('mailto:kimhh0904@gmail.com'));assert(html.includes('개인정보 처리방침')&&html.includes('이용약관'))}
+assert(!indexHTML.includes('전북 교직원 전용'));assert(indexHTML.includes('4주 보관 후 만료 백업을 삭제'));assert(indexHTML.includes('계정과 작성한 글·댓글·첨부파일'));assert(indexHTML.includes('정보주체의 권리와 문의'));assert(indexHTML.includes('name="teacher_confirm" required'));assert(indexHTML.includes('교사 신분을 별도로 증명하지'));
 // Deep-link paths are logical routes, not browser anchor targets; they keep the header visible.
 assert(welcomeHTML.includes('id="about-content"')&&welcomeHTML.includes('id="guide-content"'));
 assert(!/id="(?:about|guide)"/.test(welcomeHTML));

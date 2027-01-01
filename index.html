@@ -9,7 +9,7 @@
 <meta name="description" content="전북 14개 지역의 선생님들이 함께 배우고 성장하는 교사 커뮤니티 전북스쿨입니다.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="전북스쿨 | 전북 교사 커뮤니티">
-<meta property="og:description" content="전북 14개 지역의 선생님들이 함께 배우고 성장하는 전라북도 교사 광장입니다.">
+<meta property="og:description" content="전북 14개 지역의 선생님들이 함께 배우고 성장하는 전북 교사 광장입니다.">
 <meta property="og:url" content="https://jeonbukschool.com/">
 <meta property="og:image" content="https://jeonbukschool.com/icon-512.png">
 <meta property="og:image:width" content="512">
@@ -299,8 +299,9 @@ dialog label.chk input{width:19px;height:19px;accent-color:var(--rose);flex:none
 footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
 #footNote{font-size:inherit}
 .legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
-.legal button{color:var(--sub);font-size:var(--jb-note);padding:3px 0;text-decoration:underline;text-underline-offset:3px}
-.legal button:hover{color:var(--rose-d)}
+.legal button,.legal a{color:var(--sub);font-size:var(--jb-note);padding:3px 0;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.legal button:hover,.legal a:hover{color:var(--rose-d)}
+.legal-policy p{margin:0 0 12px}.legal-policy p:last-child{margin-bottom:0}.legal-policy a{color:var(--rose-d);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}.legal-policy h3{font-size:var(--jb-section);margin:18px 0 6px}.legal-policy h3:first-of-type{margin-top:8px}.legal-policy ul{margin:5px 0 12px;padding-left:20px}.legal-policy li{margin:5px 0}.legal-policy .policy-date{color:var(--sub);font-size:var(--jb-note)}
 
 .tabs{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
 .tabs a,.tabs button{display:flex;flex-direction:column;align-items:center;font-size:11.5px;color:var(--sub);padding:5px 0;gap:2px}
@@ -454,7 +455,8 @@ footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
 <footer class="wrap">
 <div>전북스쿨 · 전북 교사 커뮤니티</div>
 <div id="footNote" class="meta"></div>
-<div class="legal"><button type="button" data-legal="terms">이용약관</button><button type="button" data-legal="privacy">개인정보 처리방침</button></div>
+<div class="operator-note">교육청 공식 사이트가 아닌 교사들의 자발적 커뮤니티입니다.</div>
+<div class="legal"><button type="button" data-legal="terms">이용약관</button><button type="button" data-legal="privacy">개인정보 처리방침</button><a href="mailto:kimhh0904@gmail.com">문의: kimhh0904@gmail.com</a></div>
 </footer>
 <nav class="tabs" id="tabs" aria-label="하단 메뉴" hidden></nav>
 <dialog id="dlg"></dialog>
@@ -903,17 +905,18 @@ function loginCard(){
   const login=mode==='login',join=mode==='join',wait=cdLeft();
   const dis=authState.busy||(!login&&wait>0);
   const btnTxt=authState.busy?'처리 중…':login?'로그인':wait>0?`${wait}초 뒤 다시 요청 가능`:join?'인증 메일 받기':'비밀번호 설정 메일 받기';
-  return `<section class="card gate"><span class="badge">${I('lock')}전북 교직원 전용</span>
+  return `<section class="card gate"><span class="badge">${I('lock')}전북 교사 전용</span>
   <h1>${login?'전북스쿨 로그인':join?'웹메일 인증으로 가입하기':'비밀번호 설정·찾기'}</h1>
-  <p class="meta">${login?'인증한 전북교육청 웹메일과 비밀번호를 입력해 주세요.':join?'JB메신저 웹메일에서 인증 메일을 열고 비밀번호를 설정하세요.':'가입한 웹메일로 받은 링크를 열어 새 비밀번호를 설정하세요.'}</p>
+  <p class="meta">${login?'인증한 전북교육청 웹메일과 비밀번호를 입력해 주세요.':join?'전북교육청 웹메일을 사용할 수 있는 모든 교사(기간제 포함)가 가입할 수 있어요. 웹메일 인증은 계정 소유 확인이며 교사 신분을 별도로 증명하지는 않아요.':'가입한 웹메일로 받은 링크를 열어 새 비밀번호를 설정하세요.'}</p>
   <form id="account" style="display:grid;gap:12px;margin-top:16px">
   <label>전북교육청 웹메일<input class="field" type="email" name="email" autocomplete="username" required placeholder="아이디@jbedu.kr" value="${E(authState.email)}"></label>
   ${login?'<label>비밀번호<input class="field" type="password" name="pw" autocomplete="current-password" required placeholder="비밀번호 입력"></label>':''}
   ${login?`<label class="chk" style="margin-top:2px"><input type="checkbox" id="rememberEmail" name="remember" ${authState.remember?'checked':''}><span>개인 기기에서 아이디 기억하기</span></label>`:''}
+  ${join?`<p class="meta" style="margin:0">가입 전 <button class="lnk" type="button" data-legal="terms">이용약관</button> 및 <button class="lnk" type="button" data-legal="privacy">개인정보 처리방침</button>을 확인해 주세요.</p><label class="chk"><input type="checkbox" name="teacher_confirm" required><span>전북 교사이며 이용약관을 확인했습니다.</span></label>`:''}
   <button class="btn" style="margin-top:4px" ${dis?'disabled':''}>${btnTxt}</button></form>
   ${msg?`<p class="notice-msg" role="status">${E(msg)}</p>`:`<p class="meta" style="margin:10px 0">${login?'처음 메일 인증만 마쳤거나 비밀번호를 잊으셨다면 ‘비밀번호 설정·찾기’를 눌러 주세요.':'메일이 보이지 않으면 스팸함과 JB메신저 웹메일함을 확인해 주세요.'}</p>`}
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${Object.entries({login:'로그인으로 돌아가기',join:'신규 회원가입',reset:'비밀번호 설정·찾기'}).filter(([k])=>k!==mode).map(([k,v])=>`<button type="button" class="btn soft" data-mode="${k}" style="flex:auto">${v}</button>`).join('')}</div>
-  <p class="meta" style="margin-top:14px">${E(CFG.allowedDomains.map(d=>'@'+d).join(' · '))} 전용 · 비로그인 전체 비공개</p></section>`;
+  <p class="meta" style="margin-top:14px">${E(CFG.allowedDomains.map(d=>'@'+d).join(' · '))} 전용 · 커뮤니티 비로그인 비공개</p></section>`;
 }
 let secondStep=null;
 function factorForm(id,qr=''){
@@ -979,7 +982,7 @@ function gateView(){
   }
   const doms=CFG.allowedDomains.map(d=>'@'+d).join(', ');
   if(LIVE)return setPass&&authState.user?'<section class="card gate">'+passwordForm(false)+'</section>':loginCard();
-  return `<section class="card gate"><span class="badge">${I('lock')}전북 교직원 전용 · 전체 비공개</span><h1>전북 선생님을 위한 공간이에요</h1><p class="meta">JB메신저에서 바로 열 수 있는 전북교육청 웹메일(<b>${E(doms)}</b>)로 가입·로그인합니다. 외부인 보호를 위해 로그인 전에는 글 목록과 본문이 모두 비공개예요.</p>
+  return `<section class="card gate"><span class="badge">${I('lock')}전북 교사 전용 · 전체 비공개</span><h1>전북 선생님을 위한 공간이에요</h1><p class="meta">JB메신저에서 바로 열 수 있는 전북교육청 웹메일(<b>${E(doms)}</b>)로 가입·로그인합니다. 외부인 보호를 위해 로그인 전에는 글 목록과 본문이 모두 비공개예요.</p>
   <form id="af" style="margin-top:18px"><label>전북교육청 웹메일<input class="field" style="margin-top:6px" name="email" type="email" required placeholder="아이디@${E(CFG.allowedDomains[0]||'jbedu.kr')}" value="${E(authState.email)}"></label><button class="btn" style="width:100%;margin-top:12px" ${authState.busy?'disabled':''}>${authState.otpSent?'인증 메일 다시 받기':'인증 메일 받기'}</button></form>
   ${authState.otpSent?`<form id="of" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line)"><label>메일로 받은 인증번호<input class="field" style="margin-top:6px" name="token" inputmode="numeric" maxlength="10" required placeholder="6자리 인증번호 입력"></label><button class="btn" style="width:100%;margin-top:10px" ${authState.busy?'disabled':''}>인증하고 입장하기</button></form>`:''}
   <ul><li>별도의 급여명세서나 재직증명서 파일을 받지 않습니다.</li><li>다른 선생님에게는 이메일이 공개되지 않고 별명과 근무 지역만 표시됩니다.</li></ul>
@@ -1295,8 +1298,8 @@ function draw(){
   $('#bellBtn').hidden=locked;$('#scrapBtn').hidden=locked;$('#me').hidden=locked;$('#tabs').hidden=locked;
   if(locked){closeSheet();globalSearch.innerHTML=''}
   updateBellUI();
-  $('#footNote').textContent=LIVE?'전북교육청 웹메일 인증 교사에게만 공개됩니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
-  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270101-ux3':'#/');return}
+  $('#footNote').textContent=LIVE?'인증을 마친 전북 교사에게만 커뮤니티를 공개합니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
+  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270102-privacy1':'#/');return}
   const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href','#/');
 
   let [r,v]=route(),h='';
@@ -1516,8 +1519,22 @@ function openPendingLegal(){
   legalDlg(kind);
 }
 function legalDlg(kind){
-  const terms=`${dh('전북스쿨 이용약관')}<div class="txt" style="font-size:var(--jb-body);line-height:1.75"><p><b>1. 목적 및 가입 자격</b><br>전북스쿨은 전북 지역 유치원·초등·중등·고등 교사들이 수업·업무·일상을 안전하게 나누기 위한 비공개 커뮤니티입니다. 전북특별자치도교육청 교직원 웹메일 인증을 마친 교원만 이용할 수 있습니다.</p><p><b>2. 게시물 및 자료 첨부 원칙</b><br>• 학생, 학부모, 동료 교직원을 특정할 수 있는 실명·사진·연락처·상담 기록 등 개인정보는 절대 게시하거나 첨부할 수 없습니다.<br>• 타인의 수업 자료나 저작물을 공유할 때는 원출처와 라이선스를 반드시 확인하고 밝혀 주세요.<br>• 서로를 존중하지 않는 비방, 정치적 선동, 사교육·영리 광고 게시물은 예고 없이 숨김 또는 삭제될 수 있습니다.</p><p><b>3. 신고 및 임시 보호 조치</b><br>개인정보 노출이나 약관 위반 우려로 3명 이상의 신고가 누적된 글·댓글은 피해 예방을 위해 즉시 자동 숨김 처리되며 운영자가 확인 후 복구 또는 삭제합니다.</p></div>`;
-  const priv=`${dh('개인정보 처리방침')}<div class="txt" style="font-size:var(--jb-body);line-height:1.75"><p><b>1. 수집하는 항목</b><br>• 필수: 전북교육청 교직원 웹메일 주소(교원 자격 확인 및 로그인용), 별명, 소속 학교급, 근무 시군<br>• 서비스 이용 중 생성: 작성 게시글·댓글·첨부파일, 공감·스크랩, 알림, 나의 할 일 목록<br>• 급여명세서·재직증명서·주민등록번호·실명·휴대폰 번호는 수집하지 않습니다.</p><p><b>2. 개인정보의 보호 및 비공개 원칙</b><br>• 교직원 이메일 주소는 비공개 테이블에 분리 보관되어 다른 회원에게 절대 노출되지 않습니다.<br>• 새 글과 댓글은 고유 별명으로 표시하며, 전북 학교 현장의 갑질·부당 지시 등 문제는 외부 Google 설문 익명 제보함으로 분리 접수합니다.<br>• 비로그인 외부인은 게시글과 첨부파일을 열람할 수 없도록 데이터베이스·스토리지 행 수준 보안(RLS)을 적용합니다.</p><p><b>3. 보관 기간 및 파기</b><br>회원 탈퇴 요청 시 계정 정보를 지체 없이 파기합니다.${CFG.operatorEmail?`<br>문의: ${E(CFG.operatorEmail)}`:''}</p></div>`;
+  const terms=`${dh('전북스쿨 이용약관')}<div class="txt legal-policy" style="font-size:var(--jb-body);line-height:1.75">
+<p class="policy-date">시행일: 2027년 1월 2일</p>
+<h3>1. 목적 및 가입 자격</h3><p>전북스쿨은 전북 교육을 위해 교사들이 자발적으로 운영하는 비공개 커뮤니티이며, 전북교육청의 공식 사이트가 아닙니다. 전북교육청 웹메일을 사용할 수 있는 모든 교사(기간제교사 포함)가 이용할 수 있습니다. @jbedu.kr 웹메일 인증은 계정 소유 확인이며 교사 신분을 별도로 증명하지 않습니다. 실제 교사만 가입해 주세요.</p>
+<h3>2. 게시물 및 자료 첨부 원칙</h3><ul><li>학생, 학부모, 동료의 실명·사진·연락처·상담 기록 등 개인정보를 게시하거나 첨부하지 마세요.</li><li>타인의 수업 자료나 저작물을 공유할 때 저작권과 원출처를 확인해 주세요.</li><li>비방, 정치적 선동, 사교육·영리 광고 등 다른 이용자의 권리를 침해하는 내용은 운영자가 숨김 또는 삭제할 수 있습니다.</li></ul>
+<h3>3. 신고 및 보호 조치</h3><p>3명 이상의 신고가 누적된 게시글·댓글은 피해 예방을 위해 자동으로 숨김 처리되며, 운영자가 검토 후 복구 또는 삭제합니다. 반복 위반이나 가입 자격 위반 시 이용이 제한될 수 있습니다.</p>
+<h3>4. 회원 탈퇴</h3><p>탈퇴는 문의 이메일로 요청해 주세요. 본인 확인 후 계정과 작성한 글·댓글·첨부파일을 삭제합니다. 탈퇴회원이 작성한 글에 달린 다른 회원의 댓글·답글도 함께 삭제될 수 있습니다. 세부 파기 절차와 백업 보관 기간은 개인정보 처리방침을 따릅니다.</p>
+<h3>5. 문의</h3><p>운영 및 이용 문의: <a href="mailto:${E(CFG.operatorEmail||'kimhh0904@gmail.com')}">${E(CFG.operatorEmail||'kimhh0904@gmail.com')}</a></p></div>`;
+  const priv=`${dh('개인정보 처리방침')}<div class="txt legal-policy" style="font-size:var(--jb-body);line-height:1.75">
+<p class="policy-date">시행일: 2027년 1월 2일</p><p>전북스쿨은 교사들이 안전하게 소통할 수 있도록 서비스에 필요한 최소한의 개인정보를 처리합니다.</p>
+<h3>1. 처리 목적과 수집 항목</h3><ul><li><b>회원 가입·인증·계정 관리:</b> 전북교육청 웹메일 주소, 인증 및 가입 일시, 계정 식별정보, 비밀번호(인증 서비스에서 안전하게 처리), 별명, 학교급, 근무 시군, 이용 상태.</li><li><b>커뮤니티 이용:</b> 선택적으로 등록하는 프로필 사진, 게시글·댓글·첨부파일, 링크, 공감·스크랩, 알림, 나의 할 일 및 신고 내역.</li><li><b>서비스 보호·문의 응대:</b> 접속 IP, 접속·인증 기록 등 서비스 운영 및 보안에 필요한 정보, 문의 이메일과 내용.</li><li>웹메일 소유를 확인하는 방식으로 인증하며 교사 신분을 별도로 증명하지 않습니다. 가입 시 재직증명서, 급여명세서, 주민등록번호, 실명, 휴대전화 번호를 별도 필수 항목으로 수집하지 않습니다. 게시물·첨부파일에 본인 및 다른 사람의 개인정보를 포함하지 말아 주세요.</li></ul>
+<h3>2. 보유 기간 및 파기</h3><ul><li>회원정보 및 서비스 이용정보는 회원 자격이 유지되는 동안 처리하고, 탈퇴 또는 처리 목적이 달성되면 지체 없이 파기합니다. 법령에 따라 보존이 필요한 정보는 해당 목적과 기간 동안 분리하여 관리하고 기간 종료 후 파기합니다.</li><li>탈퇴를 아래 문의 이메일로 신청하면 가입 이메일 등을 통해 본인을 확인한 후, 운영자가 해당 계정과 개인 프로필, 작성한 글·댓글·첨부파일 및 개인 이용정보를 삭제합니다. 해당 글에 연결된 댓글·답글도 함께 삭제될 수 있습니다. 삭제는 사이트의 운영 DB, 인증 계정과 파일 저장소에서 이루어집니다.</li><li>장애 복구를 위한 운영자 백업은 매주 암호화하여 비공개로 보관하며 생성일 기준 4주 보관 후 만료 백업을 삭제합니다. 탈퇴 정보가 포함된 기존 백업은 복구 외 목적으로 사용하지 않으며 복구가 필요한 경우 이미 삭제한 정보를 재반영하지 않도록 조치합니다.</li><li>문의 및 신고 처리를 위해 필요한 정보는 처리 목적 달성 후 파기합니다. 외부 서비스 자체의 보안 로그 등은 해당 서비스 제공자의 보존 정책이 적용될 수 있습니다.</li></ul>
+<h3>3. 제공·처리위탁 및 외부 서비스</h3><p>전북스쿨은 회원 개인정보를 광고·판매 목적으로 제공하지 않습니다. 법령상 요구 또는 서비스 제공에 필요한 아래의 외부 처리 서비스를 사용합니다.</p><ul><li><b>Supabase Pte. Ltd.:</b> 인증·DB·파일 저장·접근제어. 데이터베이스·인증·파일 기본 저장 위치는 대한민국(서울)입니다. 서비스 운영 로그는 유럽 지역에서 처리될 수 있으며, 운영 및 기술지원에 필요한 경우 싱가포르·미국 등에서 제한적으로 처리될 수 있습니다. 이용 중 암호화 통신으로 전송됩니다. <a href="https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq" target="_blank" rel="noopener noreferrer">데이터 위치 및 처리 안내</a></li><li><b>Google LLC(Gmail·Drive):</b> 인증 및 문의 메일 발송·수신(이메일 주소, 메일 내용), 주 1회 암호화 백업(회원정보·게시물·첨부파일 등). 메일 요청 및 정기 백업 시 암호화 통신을 통해 미국 등 Google 서비스 운영 국가에서 처리될 수 있습니다. 운영자 백업의 보유 기간은 위 4주 기준을 따릅니다. <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener noreferrer">Google 개인정보처리방침 및 문의 안내</a></li><li><b>GitHub Pages 및 jsDelivr:</b> 웹페이지 및 인증용 공개 SDK 파일을 제공하며 접속 IP 등 일반적인 네트워크 정보가 보안 및 서비스 제공에 처리될 수 있습니다. 회원 DB나 로그인 비밀번호를 GitHub에 저장하지 않습니다. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub 개인정보처리방침</a> · <a href="https://www.jsdelivr.com/terms/acceptable-use-policy" target="_blank" rel="noopener noreferrer">jsDelivr 정책</a></li><li><b>외부 Google 설문·YouTube:</b> 익명 제보함은 별도 외부 설문으로 열리며 전북스쿨 계정 정보와 자동 연동하지 않습니다. 게시글의 유튜브 미리보기나 재생을 이용하는 경우 해당 외부 서비스에 접속 정보가 전달될 수 있습니다. 외부 서비스 이용 및 제출 내용은 해당 서비스의 안내를 따릅니다.</li></ul><p>위 서비스의 개별 처리 위치·보유 기간 및 연락처는 제공자의 정책에 따릅니다. 국외 처리 관련 문의나 거부 요청은 아래 문의 이메일로 신청할 수 있으며, 인증·저장·웹호스팅 등 필수 서비스 처리를 거부하면 회원가입 또는 서비스 이용이 제한될 수 있습니다.</p>
+<h3>4. 개인정보 보호 조치</h3><p>회원 이메일은 비공개 영역에 분리해 관리하고, 확인된 회원만 게시물·첨부파일을 읽을 수 있도록 접근 권한을 제한합니다. 암호화 통신, 비공개 파일 저장소, 최소 권한 관리 및 암호화 백업으로 보호합니다. 다른 회원에게는 별명, 작성한 게시물 및 공개 프로필 정보가 표시됩니다.</p>
+<h3>5. 브라우저 저장정보</h3><p>자동 로그인 유지에 필요한 인증 세션, 선택한 아이디 기억, 글쓰기 초안 및 화면 환경설정을 브라우저에 저장할 수 있습니다. 아이디 기억 기능을 끄거나 브라우저의 사이트 데이터 삭제 기능을 이용해 삭제할 수 있습니다. 저장정보 삭제 시 로그인 유지와 작성 초안 등 일부 편의 기능을 사용할 수 없을 수 있습니다. 공용 기기에서는 로그아웃하고 사이트 데이터를 정리해 주세요.</p>
+<h3>6. 정보주체의 권리와 문의</h3><p>회원은 내 프로필에서 일부 정보를 열람·수정할 수 있으며, 그 외 개인정보 열람·정정·삭제·처리 정지·탈퇴 요청은 문의 이메일로 신청할 수 있습니다. 운영자는 본인을 확인하고 관계 법령에 따라 처리 결과를 안내합니다.</p><p><b>개인정보 보호 및 고충 처리 담당: 전북스쿨 운영자</b><br>문의 이메일: <a href="mailto:${E(CFG.operatorEmail||'kimhh0904@gmail.com')}">${E(CFG.operatorEmail||'kimhh0904@gmail.com')}</a></p><p>개인정보 침해에 대한 상담·신고는 개인정보침해신고센터(국번 없이 118), 개인정보분쟁조정위원회(<a href="https://www.kopico.go.kr/" target="_blank" rel="noopener noreferrer">www.kopico.go.kr</a>) 등을 이용할 수 있습니다.</p>
+<h3>7. 처리방침 변경</h3><p>내용이 변경되면 변경 사항과 시행일을 홈페이지를 통해 안내합니다.</p></div>`;
   dlg(kind==='terms'?terms:priv);
 }
 
@@ -1778,7 +1795,7 @@ async function loadRemote(){
     avatarUrls.clear();setPass=false;if($('#dlg').open)$('#dlg').close();
     S.me={a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'guest'};S.posts=[];authState.notifs=[];authState.loading=false;
     // Skip the landing redirect for explicit login, signup, auth callback/error or a protected deep link.
-    if(!guestAuthRequested&&!msg&&cur==='#/'){location.replace('./welcome.html?v=20270101-ux3');return}
+    if(!guestAuthRequested&&!msg&&cur==='#/'){location.replace('./welcome.html?v=20270102-privacy1');return}
     draw();openPendingLegal();return;
   }
   guestAuthRequested=false;
@@ -2110,6 +2127,7 @@ async function submit(f){
   if(fid==='secondStep')return verifyFactor(f);
   if(fid==='account'){
     if(authState.busy||(mode!=='login'&&cdLeft()>0))return;
+    if(mode==='join'&&!fd.has('teacher_confirm')){msg='가입 대상 및 이용약관을 확인해 주세요.';draw();return}
     authState.email=v.email.toLowerCase();
     if(!allowedEmail(v.email)){msg='전북교육청 웹메일(@jbedu.kr) 주소를 확인해 주세요.';draw();return}
     authState.busy=1;msg='';draw();
