@@ -15,6 +15,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="./brand.css?v=20270101-logo1">
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js"></script>
 <style>
@@ -405,7 +406,7 @@ footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
 </head>
 <body>
 <header><div class="wrap bar">
-<a class="logo" href="#/" aria-label="전북스쿨 홈"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c7-1 12-5 17-11 5 6 10 10 17 11M8 21v13h24V21"/><path d="M20 30c-9-6-3-11 0-7 3-4 9 1 0 7z" fill="currentColor" stroke="none"/></svg>전북스쿨</a>
+<a class="logo" href="#/" aria-label="전북스쿨 홈"><img class="brand-mark" src="./brand-wordmark.svg?v=20270101-logo1" alt="전북스쿨" width="128" height="34"></a>
 <button type="button" id="findToggle" class="ib" aria-label="검색 열기" aria-controls="globalSearch" aria-expanded="false" hidden><svg class="i"><use href="#i-search"/></svg></button>
 <div id="globalSearch" hidden></div>
 <button class="ib" id="bellBtn" aria-label="알림" hidden></button>
@@ -1189,7 +1190,7 @@ function draw(){
   if(locked){closeSheet();globalSearch.innerHTML=''}
   updateBellUI();
   $('#footNote').textContent=LIVE?'전북교육청 웹메일 인증 교사에게만 공개됩니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
-  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html':'#/');return}
+  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270101-logo1':'#/');return}
   const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href','#/');
 
   let [r,v]=route(),h='';
@@ -1664,7 +1665,7 @@ async function loadRemote(){
     avatarUrls.clear();setPass=false;if($('#dlg').open)$('#dlg').close();
     S.me={a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'guest'};S.posts=[];authState.notifs=[];authState.loading=false;
     // Skip the landing redirect for explicit login, signup, auth callback/error or a protected deep link.
-    if(!guestAuthRequested&&!msg&&cur==='#/'){location.replace('./welcome.html');return}
+    if(!guestAuthRequested&&!msg&&cur==='#/'){location.replace('./welcome.html?v=20270101-logo1');return}
     draw();openPendingLegal();return;
   }
   guestAuthRequested=false;
