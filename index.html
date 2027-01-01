@@ -158,10 +158,11 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .replies .av{width:32px;height:32px;font-size:13px}
 
 .bl{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
-.bl a{display:block;padding:14px 16px}
-.bl a+a{border-top:1px solid var(--line)}
-.bl a:hover{background:#fff7f8}
+.bl>a,.bl-row>a{display:block;padding:14px 16px}
+.bl>a+a,.bl-row+.bl-row,.bl>a+.bl-row,.bl-row+a{border-top:1px solid var(--line)}
+.bl>a:hover,.bl-row>a:hover{background:#fff7f8}
 .bl .no{background:#fff8f2}
+.bl-row .yt-list{max-width:340px;margin:0 16px 14px}
 .tt{display:flex;align-items:center;gap:7px;min-width:0}
 .tt b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .no .tt b{font-weight:700}
@@ -188,6 +189,20 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .att-ext{font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;background:var(--blush);color:var(--rose-d);text-transform:uppercase;flex:none}
 .att-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
 .att-size{color:var(--sub);font-size:12px;flex:none;font-variant-numeric:tabular-nums}
+
+.yt-list{display:grid;gap:10px;margin-top:10px;max-width:100%}
+.yt-list.multi{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.yt-card{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#1e171a}
+.yt-lite,.yt-frame{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;border-radius:14px}
+.yt-lite{overflow:hidden;background:#1e171a;color:#fff}
+.yt-lite img{width:100%;height:100%;object-fit:cover;display:block}
+.yt-lite:hover .yt-play{transform:translate(-50%,-50%) scale(1.06);background:var(--rose-d)}
+.yt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(194,74,84,.94);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);transition:transform .15s ease,background .15s ease}
+.yt-play svg{width:26px;height:26px;margin-left:3px;fill:currentColor}
+.yt-tag{position:absolute;left:10px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(30,20,24,.72);color:#fff;font-size:11.5px;font-weight:700;line-height:1.5}
+.yt-open{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(30,20,24,.68);color:#fff;font-size:15px;line-height:1;z-index:1}
+.yt-open:hover{background:var(--rose)}
+.yt-card.playing .yt-open{display:none}
 
 .art h1{font-size:23px;margin:10px 0 12px}
 .art .txt{border-top:1px solid var(--line);padding-top:16px;margin-top:14px;min-height:100px;font-size:16.5px;line-height:1.78}
@@ -290,7 +305,7 @@ footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
   body{padding-bottom:0}
   .tabs,.m-todo,.sheet-bg{display:none!important}
   #toast{bottom:28px}
-  .boardpane .bl:not(.pn)>a{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  .boardpane .bl:not(.pn)>a,.boardpane .bl:not(.pn)>.bl-row>a{display:flex;align-items:center;gap:10px;padding:14px 16px}
   .boardpane .bm{display:contents}
   .boardpane .bm .tag{order:-1;max-width:128px;text-overflow:ellipsis;overflow:hidden}
   .boardpane .tt{flex:1;min-width:0}
@@ -382,7 +397,8 @@ footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
   .btn,.btn.sm,.todo label,.m-todo summary{font-size:14px}
   .btn,.btn.sm,.chips button,.chips a,.slim-sel{min-height:40px}
   .field,.search input,.replies .rinput input,.cma input{font-size:16px}
-  .post,.art,.compose,.bl a,#wf .paper textarea{padding:14px}
+  .post,.art,.compose,.bl>a,.bl-row>a,#wf .paper textarea{padding:14px}
+  .bl-row .yt-list{margin:0 14px 14px}
   .post,.art,.compose{margin-bottom:12px}
   .art .txt{padding-top:12px;margin-top:12px}
 }
@@ -592,6 +608,60 @@ const save=()=>{if(LIVE)return;try{const clone={...S,posts:S.posts.map(p=>({...p
 
 function L(s){let r='',i=0;for(const m of String(s??'').matchAll(/https?:\/\/[^\s<>"')]+/gi)){let u=m[0],tl='';while(/[.,!?;:]$/.test(u)){tl=u.slice(-1)+tl;u=u.slice(0,-1)}r+=E(s.slice(i,m.index))+`<a class="lnk" href="${E(u)}" target="_blank" rel="noopener noreferrer">${E(u)}</a>`+E(tl);i=m.index+m[0].length}return r+E(String(s??'').slice(i))}
 const att=u=>validUrl(u)?`<a class="att" href="${E(u)}" target="_blank" rel="noopener noreferrer">${I('link')}<span>${E(u)}</span></a>`:'';
+// YouTube link preview (light embed): only a strict 11-character ID from an allowlisted YouTube host
+const YT_ID_RE=/^[A-Za-z0-9_-]{11}$/;
+const YT_HOSTS=new Set(['youtube.com','www.youtube.com','m.youtube.com','youtu.be','youtube-nocookie.com','www.youtube-nocookie.com']);
+function ytId(raw){
+  let u;try{u=new URL(String(raw??'').trim())}catch(e){return ''}
+  if(u.protocol!=='https:'&&u.protocol!=='http:')return '';
+  if(u.username||u.password||u.port)return '';
+  const host=u.hostname.toLowerCase();
+  if(!YT_HOSTS.has(host))return '';
+  const segs=u.pathname.split('/').filter(Boolean);
+  let id='';
+  if(host==='youtu.be'){
+    if(segs.length!==1)return '';
+    id=segs[0];
+  }else if(host==='youtube-nocookie.com'||host==='www.youtube-nocookie.com'){
+    if(segs.length!==2||segs[0]!=='embed')return '';
+    id=segs[1];
+  }else if(segs.length===1&&segs[0]==='watch'){
+    const vs=u.searchParams.getAll('v');
+    if(vs.length!==1)return '';
+    id=vs[0];
+  }else if(segs.length===2&&['shorts','embed','live'].includes(segs[0])){
+    id=segs[1];
+  }else return '';
+  return YT_ID_RE.test(id)?id:'';
+}
+function ytIdsFrom(...texts){
+  const out=[];
+  for(const t of texts){
+    for(const m of String(t??'').matchAll(/https?:\/\/[^\s<>"'`]+/gi)){
+      let cand=m[0];
+      for(;;){const next=cand.replace(/[.,!?;:*~'"`)\]}>=]+$/,'');if(next===cand)break;cand=next}
+      const id=ytId(cand);
+      if(id&&!out.includes(id))out.push(id);
+    }
+  }
+  return out;
+}
+function ytList(p,max=3){
+  const ids=[],add=id=>{if(id&&!ids.includes(id))ids.push(id)};
+  const u=String(p?.u||'').trim();
+  if(u)add(ytId(u));
+  ytIdsFrom(unpack(p?.x||'').body).forEach(add);
+  return ids.slice(0,max);
+}
+function ytCard(id){
+  return `<div class="yt-card"><button type="button" class="yt-lite" data-yt="${E(id)}" aria-label="YouTube 영상 재생"><img src="https://i.ytimg.com/vi/${E(id)}/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer" width="480" height="360"><span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="yt-tag" aria-hidden="true">YouTube</span></button><a class="yt-open" href="https://www.youtube.com/watch?v=${E(id)}" target="_blank" rel="noopener noreferrer" aria-label="YouTube에서 새 창으로 보기" title="YouTube에서 보기">↗</a></div>`;
+}
+function ytHtml(p,max=1){
+  const ids=ytList(p,max);
+  if(!ids.length)return '';
+  return `<div class="yt-list${ids.length>1?' multi':''}">${ids.map(ytCard).join('')}</div>`;
+}
+const linkAtt=p=>p&&p.u&&!ytId(p.u)?att(p.u):'';
 function renderFiles(p,full){
   const fs=Array.isArray(p.files)?p.files:[];
   if(!fs.length)return '';
@@ -846,7 +916,7 @@ function inB(k){
 function post(p,full,inline=false){
   const cc=typeof p.cc==='number'?p.cc:p.cm.length;
   return `<article class="card post" data-post="${E(p.id)}"><div class="row">${av(p.a,p.anon,p.icon)}<div><div class="who">${E(p.a)}</div><div class="meta">${E(p.r)} · ${ago(p.ts)}${p.ed?' · 수정됨':''}${p.ex?' · 예시':''}${p.hid?' · 숨김됨':''}</div></div><span class="tag c${B[p.b].c}" style="margin-left:auto">${p.b==="talk"?"":B[p.b].n+" · "}${E(displayCat(p.b,p.k))}</span></div>
-  ${p.t?`<h3>${full?E(p.t):`<a href="#/p/${p.id}">${E(p.t)}</a>`}</h3>`:''}${full?`<div class="txt">${rich(p.x,p)}</div>${renderFiles(p,true)}${p.u?att(p.u):''}`:`<a class="txt clip" href="#/p/${p.id}" data-row>${E(unpack(p.x).body)}</a>${renderFiles(p,false)}`}
+  ${p.t?`<h3>${full?E(p.t):`<a href="#/p/${p.id}">${E(p.t)}</a>`}</h3>`:''}${full?`<div class="txt">${rich(p.x,p)}</div>${ytHtml(p,3)}${renderFiles(p,true)}${linkAtt(p)}`:`<a class="txt clip" href="#/p/${p.id}" data-row>${E(unpack(p.x).body)}</a>${ytHtml(p,1)}${renderFiles(p,false)}`}
   <div class="act"><button data-like="${p.id}" class="${p.me?'on':''}" aria-pressed="${!!p.me}" aria-label="공감 ${p.l}">${I('heart')}${p.l}</button><a href="#/p/${p.id}" aria-label="댓글 ${cc}개 보기">${I('talk')}${cc}</a>${p.own?`<button data-edit="${p.id}">수정</button>`:''}${p.own||isAdmin()?`<button data-del="${p.id}">삭제</button>`:''}${!p.own&&!p.no?`<button data-report="post" data-tid="${p.id}">신고</button>`:''}<button class="end ${p.sc?'on':''}" data-scrap="${p.id}" aria-pressed="${!!p.sc}" aria-label="스크랩">${I('mark')}</button></div>${inline?replyBox(p):''}</article>`;
 }
 function rowp(p){
@@ -854,7 +924,7 @@ function rowp(p){
   const solved=p.b==='qna'&&!p.no?Boolean(unpack(p.x).solved):false;
   const qBadge=p.b==='qna'&&!p.no?`<span class="qna-badge ${solved?'done':'wait'}">${solved?'해결':'질문'}</span>`:'';
   const catLabel=p.no?'공지':(hasSubRooms(p.b)&&filt!=='전체'?(postSubTag(p.b,p.k)||postRoom(p.b,p.k)):displayCat(p.b,p.k));
-  return `<a href="#/p/${p.id}" data-row class="${p.no?'no':''}"><div class="tt">${qBadge}<span class="fileTitle"><b>${p.hid?'[숨김] ':''}${E(p.t||unpack(p.x).body)}</b>${p.b==="files"&&p.files?.length?`<small>${E(p.files.map(f=>f.name).join(" · "))}</small>`:""}</span>${hasAtt?I('clip'):''}${cc?`<i aria-label="댓글 ${cc}개">${cc}</i>`:''}</div><div class="bm"><span class="tag c${p.no?2:B[p.b].c}">${E(catLabel)}</span>${p.l?`<span class="lk" aria-label="공감 ${p.l}">${I('heart')}${p.l}</span>`:''}${av(p.a,p.anon,p.icon)}<span class="nm">${E(p.a)}</span><span>${day(p.ts)}</span>${p.ex&&!p.no?'<span>예시</span>':''}</div></a>`;
+  return `<div class="bl-row${p.no?' no':''}"><a href="#/p/${p.id}" data-row class="${p.no?'no':''}"><div class="tt">${qBadge}<span class="fileTitle"><b>${p.hid?'[숨김] ':''}${E(p.t||unpack(p.x).body)}</b>${p.b==="files"&&p.files?.length?`<small>${E(p.files.map(f=>f.name).join(" · "))}</small>`:""}</span>${hasAtt?I('clip'):''}${cc?`<i aria-label="댓글 ${cc}개">${cc}</i>`:''}</div><div class="bm"><span class="tag c${p.no?2:B[p.b].c}">${E(catLabel)}</span>${p.l?`<span class="lk" aria-label="공감 ${p.l}">${I('heart')}${p.l}</span>`:''}${av(p.a,p.anon,p.icon)}<span class="nm">${E(p.a)}</span><span>${day(p.ts)}</span>${p.ex&&!p.no?'<span>예시</span>':''}</div></a>${ytHtml(p,1)}</div>`;
 }
 
 const list=(a,m)=>a.length?a.map(p=>post(p)).join(''):`<div class="card empty"><p>${m}</p></div>`;
@@ -1005,7 +1075,7 @@ function detail(id){
   const ln=(q,t)=>q?`<a href="#/p/${q.id}"><span>${t}</span><b>${E(q.t||unpack(q.x).body)}</b></a>`:'';
   const backLabel=originList?.label||(rm?`${b.n} · ${rm}`:b.n);
   const solved=unpack(p.x).solved;
-  const body=p.t?`<article class="card art"><div class="row sb"><span class="tag c${p.no?2:b.c}">${E(displayCat(p.b,p.k))}</span>${p.b==='qna'&&!p.no?`<span class="qna-badge ${solved?'done':'wait'}">${E(statusOf(p))}</span>`:''}</div><h1>${p.hid?'[숨김] ':''}${E(p.t)}</h1><div class="row">${av(p.a,p.anon,p.icon)}<div><div class="who">${E(p.a)}</div><div class="meta">${E(p.r)} · ${day(p.ts)}${p.ed?' · 수정됨':''}${p.ex?' · 예시':''}</div></div></div><div class="txt" style="white-space:pre-wrap">${rich(p.x,p)}</div>${renderFiles(p,true)}${p.u?att(p.u):''}
+  const body=p.t?`<article class="card art"><div class="row sb"><span class="tag c${p.no?2:b.c}">${E(displayCat(p.b,p.k))}</span>${p.b==='qna'&&!p.no?`<span class="qna-badge ${solved?'done':'wait'}">${E(statusOf(p))}</span>`:''}</div><h1>${p.hid?'[숨김] ':''}${E(p.t)}</h1><div class="row">${av(p.a,p.anon,p.icon)}<div><div class="who">${E(p.a)}</div><div class="meta">${E(p.r)} · ${day(p.ts)}${p.ed?' · 수정됨':''}${p.ex?' · 예시':''}</div></div></div><div class="txt" style="white-space:pre-wrap">${rich(p.x,p)}</div>${ytHtml(p,3)}${renderFiles(p,true)}${linkAtt(p)}
   <div class="act" style="margin-top:14px">${p.b==='qna'&&!p.no&&p.own?`<button type="button" data-solve="${p.id}" data-answer="${solved?'':'완료'}">${solved?'해결 취소':'해결 완료로 표시'}</button>`:''}<button data-like="${p.id}" class="${p.me?'on':''}" aria-pressed="${!!p.me}">${I('heart')}공감 ${p.l}</button><button data-scrap="${p.id}" class="${p.sc?'on':''}" aria-pressed="${!!p.sc}">${I('mark')}스크랩</button>${!p.own&&!p.no?`<button data-report="post" data-tid="${p.id}">신고</button>`:''}${p.own?`<button class="end" data-edit="${p.id}">수정</button>`:''}${p.own||isAdmin()?`<button class="${p.own?'':'end'}" data-del="${p.id}">삭제</button>`:''}</div></article>`:post(p,1);
   const cms=p.cm.filter(c=>!c.hid||c.own||isAdmin());
   const topIds=new Set(cms.filter(c=>!c.parentId).map(c=>c.id));
@@ -1645,6 +1715,24 @@ async function uploadStagedFiles(){
 
 document.addEventListener('click',async e=>{
   if(writer?.dataset.busy||writeVisit?.leaving){e.preventDefault();return}
+  // Light YouTube embed: swap the thumbnail button for a nocookie iframe in place
+  const ytBtn=e.target.closest('.yt-lite');
+  if(ytBtn){
+    e.preventDefault();e.stopPropagation();
+    const id=String(ytBtn.dataset.yt||'');
+    if(!YT_ID_RE.test(id))return;
+    const fr=document.createElement('iframe');
+    fr.className='yt-frame';
+    fr.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';
+    fr.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    fr.allowFullscreen=true;
+    fr.loading='lazy';
+    fr.title='YouTube 영상';
+    fr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+    ytBtn.closest('.yt-card')?.classList.add('playing');
+    ytBtn.replaceWith(fr);
+    return;
+  }
   if(e.target.closest('#findToggle')){toggleSearch(!document.querySelector('header').classList.contains('finding'));return}
   if(!e.target.closest('header'))toggleSearch(false);
   if(e.target.id==='sheetBg'){closeSheet();return}
