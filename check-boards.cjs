@@ -9,6 +9,20 @@ assert.equal(count(schema,'create trigger trg_guard_jb_webmail'),1);
 assert.equal(count(schema,'\x24\x24')%2,0);
 assert(schema.includes("as \x24\x24\nbegin\n  if coalesce(new.email,'') !~* '^[^@[:space:]]+@jbedu[.]kr\x24' then"));
 assert(!schema.includes('jbe.go.kr'));
+
+// Public landing page: all region fill/label pairs and colored headings must meet 4.5:1.
+const welcomeHTML=fs.readFileSync('welcome.html','utf8'),indexHTML=fs.readFileSync('index.html','utf8');
+const regionData=JSON.parse(welcomeHTML.split('\n').find(l=>l.startsWith('const DATA = ')).slice('const DATA = '.length));
+const helpers=welcomeHTML.slice(welcomeHTML.indexOf('function colorLuminance('),welcomeHTML.indexOf('function choose('));
+const a11y=new Function(helpers+'return {regionTextColors,colorContrast}')();
+assert.equal(regionData.length,14);
+for(const region of regionData){const color=region[2],t=a11y.regionTextColors(color);assert(a11y.colorContrast(color,t.label)>=4.5,region[0]+' selected label');assert(a11y.colorContrast('#fbf8f5',t.heading)>=4.5,region[0]+' heading')}
+assert(a11y.colorContrast('#fbf8f5','#776d65')>=4.5);
+assert(welcomeHTML.includes('fill:var(--pick-label)')&&welcomeHTML.includes('color:var(--pick-label)'));
+assert(!welcomeHTML.includes('rel="noopener"'));
+for(const html of [welcomeHTML,indexHTML]){assert(html.includes('property="og:image"'));assert(html.includes('<noscript>'))}
+assert(/supabase-js@2\.91\.0\/dist\/umd\/supabase\.js" integrity="sha384-[A-Za-z0-9+/]{64}" crossorigin="anonymous"/.test(indexHTML));
+assert(welcomeHTML.includes('noindex,nofollow'));
 const js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 const m=new Map(),localStorage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
 const history={replaceState(s){this.state=s},pushState(s){this.state=s}},self={},top=self;let scrollY=325;const scrollTo=(x,y)=>{scrollY=y};
