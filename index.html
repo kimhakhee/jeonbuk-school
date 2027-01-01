@@ -1214,7 +1214,7 @@ function go(h,returning=false){
     if(cur===h)return cancelWriter();
     finishWriter(h);cur=h;show();return;
   }
-  if(cur===h){if(h.startsWith('#/b/')){filt=roomChoice();subFilt='';lim=BATCH;draw();scrollTo(0,0)}return}
+  if(cur===h){if(h==='#/')scrollTo(0,0);else if(h.startsWith('#/b/')){filt=roomChoice();subFilt='';lim=BATCH;draw();scrollTo(0,0)}return}
   const last=rememberList(),detail=h.startsWith('#/p/');
   const id=detail?(last||history.state?.jbsFrom):returning?history.state?.jbsFrom:null;
   cur=h;
