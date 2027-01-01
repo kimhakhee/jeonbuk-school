@@ -1,4 +1,14 @@
 const fs=require('fs'),assert=require('assert/strict');
+
+// A schema edit must preserve SQL dollar quoting and must never duplicate the installation script.
+const schema=fs.readFileSync('supabase/schema.sql','utf8');
+const count=(text,needle)=>text.split(needle).length-1;
+assert.equal(count(schema,'create table if not exists public.profiles ('),1);
+assert.equal(count(schema,'create or replace function app_private.guard_jb_webmail()'),1);
+assert.equal(count(schema,'create trigger trg_guard_jb_webmail'),1);
+assert.equal(count(schema,'\x24\x24')%2,0);
+assert(schema.includes("as \x24\x24\nbegin\n  if coalesce(new.email,'') !~* '^[^@[:space:]]+@jbedu[.]kr\x24' then"));
+assert(!schema.includes('jbe.go.kr'));
 const js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 const m=new Map(),localStorage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
 const history={replaceState(s){this.state=s},pushState(s){this.state=s}},self={},top=self;let scrollY=325;const scrollTo=(x,y)=>{scrollY=y};
