@@ -36,7 +36,7 @@
 [hidden]{display:none!important}
 ::selection{background:#f7d1da;color:var(--ink)}
 html{scrollbar-gutter:stable}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);word-break:keep-all;overflow-wrap:anywhere;padding-bottom:82px;accent-color:var(--rose)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(104px + env(safe-area-inset-bottom));accent-color:var(--rose)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:inherit;text-decoration:none;cursor:pointer}
@@ -125,11 +125,11 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 
 .compose{padding:15px 16px;margin-bottom:14px}
 .compose .row:first-child{align-items:flex-start}
-.compose textarea{width:100%;border:0;resize:none;min-height:74px;outline:0;background:none;padding:4px 2px;line-height:1.6}
-.compose textarea:focus{min-height:104px}
+.compose textarea{width:100%;border:0;resize:none;min-height:60px;outline:0;background:none;padding:4px 2px;line-height:1.6}
+.compose textarea:focus{min-height:90px}
 .compose:focus-within{border-color:#dc92a2}
-.compose-safe{color:var(--sub);font-size:12.5px;line-height:1.5;margin:2px 0 0 48px;padding:0 2px}
-.compose-foot{display:flex;align-items:center;gap:8px;padding-top:10px;margin-top:6px;border-top:1px solid var(--line);flex-wrap:wrap}
+.compose-foot{display:flex;align-items:center;gap:8px;padding-top:10px;margin-top:4px;border-top:1px solid var(--line);flex-wrap:wrap}
+.compose-safe{color:var(--sub);font-size:12.5px;line-height:1.5;margin:8px 2px 0;padding:0 2px}
 
 .post .txt{margin:11px 0 8px;white-space:pre-wrap}
 .post h3{font-size:18px;margin-top:11px}
@@ -366,7 +366,6 @@ footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
   .room-bar{flex-wrap:wrap}
   .bar-filter>.row{max-width:100%;flex-wrap:wrap}
   .compose-foot{gap:6px}
-  .compose-safe{margin-left:0}
 }
 .tt .fileTitle{min-width:0;overflow:hidden}@media(min-width:901px){.fileTitle b{display:block}}.fileTitle small{display:block}.fileTitle small{font-size:13px;color:inherit;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
 @media(max-width:899px){
@@ -931,11 +930,11 @@ function home(){
   <div class="phead"><div><h1 class="talk-title">도란도란</h1></div></div>
   ${notices.length?`<a class="bulletin" href="#/p/${notices[0].id}"><b class="tag c2">공지</b><span>${E(notices[0].t||notices[0].x)}</span><span class="meta">보기 →</span></a>`:''}
   <form class="card compose" id="cf"><div class="row">${av(S.me.a)}<textarea name="x" maxlength="5000" required aria-label="도란도란 글쓰기" placeholder="오늘 기분이나 소소한 한마디도 좋아요."></textarea></div>
-  <p class="compose-safe">이메일은 비공개 · 별명과 지역만 보여요</p>
   <div class="compose-foot">
   <button type="button" class="btn ghost sm" data-write="talk" aria-label="사진·파일 첨부하여 글쓰기">${I('clip')}사진·파일</button>
   ${hasQuickDraft?'<button type="button" class="meta" data-cleardraft="talk" style="padding:4px 6px">초안 지우기</button>':''}
-  <button class="btn sm" style="margin-left:auto;padding:7px 16px;min-height:36px">올리기</button></div></form>
+  <button class="btn sm" style="margin-left:auto;padding:7px 16px;min-height:36px">올리기</button></div>
+  <p class="compose-safe">이메일은 비공개 · 별명과 지역만 보여요</p></form>
   ${a.slice(0,lim).map(p=>post(p,false,true)).join('')||`<div class="card empty"><p>${filt!=='전체'?'이 말머리에는 아직 글이 없어요.':'아직 글이 없어요. 가벼운 첫인사부터 남겨 보세요.'}</p></div>`}
   ${canMore?`<button class="btn soft" data-more style="width:100%">더 보기</button>`:''}
   </section>${boardAside(vp)}</div>`;
