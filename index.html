@@ -448,7 +448,12 @@ const rawHash=location.hash.slice(1);
 const initParams=!rawHash.startsWith('/')?new URLSearchParams(rawHash):new URLSearchParams();
 const linkType=initParams.get('type'),authErr=initParams.get('error_code')||initParams.get('error');
 const isAuthHash=Boolean(linkType||authErr||initParams.has('access_token')||initParams.has('token_hash'));
-let setPass=['recovery','signup','magiclink'].includes(linkType),mode=authErr==='otp_expired'?'reset':'login';
+// Public welcome screen is separate from the existing authenticated community.
+const publicParams=new URLSearchParams(location.search||'');
+const initialAuthMode=publicParams.get('auth');
+let pendingLegal=['terms','privacy'].includes(publicParams.get('legal'))?publicParams.get('legal'):null;
+let guestAuthRequested=isAuthHash||['login','join','reset'].includes(initialAuthMode);
+let setPass=['recovery','signup','magiclink'].includes(linkType),mode=authErr==='otp_expired'?'reset':initialAuthMode==='join'?'join':initialAuthMode==='reset'?'reset':'login';
 let msg=authErr==='otp_expired'?'인증 링크가 만료되었거나 이미 사용되었어요. 새 링크를 다시 받아 주세요.':authErr?'메일 인증을 완료하지 못했어요. 새 링크를 받아 다시 시도해 주세요.':'';
 let saving=false,cooldownUntil=0,cdTimer=null,mTodoOpen=false;
 const sb=LIVE&&window.supabase?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey):null;
@@ -1184,7 +1189,8 @@ function draw(){
   if(locked){closeSheet();globalSearch.innerHTML=''}
   updateBellUI();
   $('#footNote').textContent=LIVE?'전북교육청 웹메일 인증 교사에게만 공개됩니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
-  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();return}
+  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html':'#/');return}
+  const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href','#/');
 
   let [r,v]=route(),h='';
   if(r==='b'&&B[v])h=board(v);
@@ -1391,6 +1397,12 @@ function reportDlg(kind,tid,pid){
 function notifDlg(){
   const list=LIVE?authState.notifs:S.notifs,unread=list.some(n=>!n.is_read),hasRead=list.some(n=>n.is_read);
   dlg(`${dh('알림')}<div class="row sb" style="margin-top:8px"><span class="meta">내 글과 댓글에 달린 새 소식</span><span class="row">${unread?`<button type="button" class="btn soft sm" data-notifreadall>모두 읽음</button>`:''}${hasRead?`<button type="button" class="btn ghost sm" data-notifclear>읽은 알림 비우기</button>`:''}</span></div><div class="notif-list">${list.map(n=>`<button type="button" class="notif-item ${n.is_read?'':'unread'}" data-notif="${E(n.id)}" data-npid="${E(n.post_id)}"><div class="row sb"><span><b>${E(n.actor_name)}</b>님이 ${n.kind==='reply'?'내 댓글에 답글':'내 글에 댓글'}을 남겼어요</span><span class="meta">${ago(new Date(n.created_at).getTime())}</span></div><p>${E(n.snippet)}</p></button>`).join('')||'<div class="empty"><p>아직 도착한 알림이 없어요.</p></div>'}</div>`);
+}
+function openPendingLegal(){
+  if(!pendingLegal)return;
+  const kind=pendingLegal;pendingLegal=null;
+  try{const url=new URL(location.href);url.searchParams.delete('legal');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}catch{}
+  legalDlg(kind);
 }
 function legalDlg(kind){
   const terms=`${dh('전북스쿨 이용약관')}<div class="txt" style="font-size:15px;line-height:1.75"><p><b>1. 목적 및 가입 자격</b><br>전북스쿨은 전북 지역 유치원·초등·중등·고등 교사들이 수업·업무·일상을 안전하게 나누기 위한 비공개 커뮤니티입니다. 전북특별자치도교육청 교직원 웹메일 인증을 마친 교원만 이용할 수 있습니다.</p><p><b>2. 게시물 및 자료 첨부 원칙</b><br>• 학생, 학부모, 동료 교직원을 특정할 수 있는 실명·사진·연락처·상담 기록 등 개인정보는 절대 게시하거나 첨부할 수 없습니다.<br>• 타인의 수업 자료나 저작물을 공유할 때는 원출처와 라이선스를 반드시 확인하고 밝혀 주세요.<br>• 서로를 존중하지 않는 비방, 정치적 선동, 사교육·영리 광고 게시물은 예고 없이 숨김 또는 삭제될 수 있습니다.</p><p><b>3. 신고 및 임시 보호 조치</b><br>개인정보 노출이나 약관 위반 우려로 3명 이상의 신고가 누적된 글·댓글은 피해 예방을 위해 즉시 자동 숨김 처리되며 운영자가 확인 후 복구 또는 삭제합니다.</p></div>`;
@@ -1650,8 +1662,13 @@ async function loadRemote(){
   }
   if(!authState.user){
     avatarUrls.clear();setPass=false;if($('#dlg').open)$('#dlg').close();
-    S.me={a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'guest'};S.posts=[];authState.notifs=[];authState.loading=false;draw();return;
+    S.me={a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'guest'};S.posts=[];authState.notifs=[];authState.loading=false;
+    // Skip the landing redirect for explicit login, signup, auth callback/error or a protected deep link.
+    if(!guestAuthRequested&&!msg&&cur==='#/'){location.replace('./welcome.html');return}
+    draw();openPendingLegal();return;
   }
+  guestAuthRequested=false;
+  if(new URLSearchParams(location.search||'').has('auth')){try{const url=new URL(location.href);url.searchParams.delete('auth');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}catch{}}
   const uid=authState.user.id;
   const {data:prof}=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if(!prof){S.me={a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'pending'};authState.loading=false;draw();return}
@@ -1689,7 +1706,7 @@ async function loadRemote(){
   authState.loading=false;
   draw();
   syncRouteAsync();
-  if(!prof.onboarded&&!setPass)profile();
+  if(!prof.onboarded&&!setPass)profile();else openPendingLegal();
   loadRails();
 }
 
@@ -1810,7 +1827,7 @@ document.addEventListener('click',async e=>{
   if('lockpreview' in d){$('#dlg').close();S.lockPreview=1;save();draw();return}
   if('unlock' in d){S.lockPreview=0;authState.otpSent=0;save();draw();return}
   if('goadmin' in d){$('#dlg').close();go('#/admin');return}
-  if('logout' in d){$('#dlg').close();if(LIVE)await sb.auth.signOut();initRemember();authState.user=null;authState.otpSent=0;setPass=false;try{history.replaceState(null,'',location.pathname+location.search+'#/')}catch(x){}cur='#/';await loadRemote();toast('로그아웃했어요');return}
+  if('logout' in d){$('#dlg').close();if(LIVE)await sb.auth.signOut();initRemember();authState.user=null;authState.otpSent=0;setPass=false;guestAuthRequested=false;msg='';mode='login';try{const url=new URL(location.href);url.searchParams.delete('auth');history.replaceState(null,'',url.pathname+url.search+'#/')}catch(x){}cur='#/';await loadRemote();toast('로그아웃했어요');return}
   if(b.id=='me')return profile();
   if(b.id=='bellBtn'){if(LIVE)refreshNotifs().then(()=>{if($('#dlg').open&&$('#dlg h2')?.textContent==='알림')notifDlg()});notifDlg();return}
   if(d.notif){
