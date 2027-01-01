@@ -704,7 +704,7 @@ function renderFiles(p,full){
 }
 
 const isAdmin=()=>S.me.role==='admin';
-const isLocked=()=>LIVE?(authState.loading||setPass||!authState.user||S.me.status!=='approved'):Boolean(S.lockPreview);
+const isLocked=()=>LIVE?(authState.loading||!!secondStep||setPass||!authState.user||S.me.status!=='approved'):Boolean(S.lockPreview);
 const visible=()=>S.posts.filter(p=>(!p.hid||p.own||isAdmin())&&(!S.hideEx||!p.ex||p.no));
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':m<1440?Math.floor(m/60)+'시간 전':Math.floor(m/1440)+'일 전'};
 const day=t=>{const d=new Date(t),n=new Date(),z=x=>String(x).padStart(2,0);return d.toDateString()==n.toDateString()?z(d.getHours())+':'+z(d.getMinutes()):(d.getFullYear()!=n.getFullYear()?z(d.getFullYear()%100)+'.':'')+z(d.getMonth()+1)+'.'+z(d.getDate())};
@@ -892,9 +892,55 @@ function loginCard(){
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${Object.entries({login:'로그인으로 돌아가기',join:'신규 회원가입',reset:'비밀번호 설정·찾기'}).filter(([k])=>k!==mode).map(([k,v])=>`<button type="button" class="btn soft" data-mode="${k}" style="flex:auto">${v}</button>`).join('')}</div>
   <p class="meta" style="margin-top:14px">${E(CFG.allowedDomains.map(d=>'@'+d).join(' · '))} 전용 · 비로그인 전체 비공개</p></section>`;
 }
+let secondStep=null;
+function factorForm(id,qr=''){
+  const setup=Boolean(qr);
+  return `<form id="secondStep" class="card gate" style="display:grid;gap:12px" data-factor="${E(id)}">
+  ${setup?dh('관리자 2단계 인증'):'<h2>2단계 인증</h2>'}
+  ${setup?'<p class="meta">휴대폰 인증 앱에서 QR 코드를 스캔하세요. 등록 후에는 로그인과 비밀번호 찾기에 인증 앱이 필요합니다. 기기 변경 전에 인증 앱을 이전하세요. QR은 공유하지 마세요.</p><img alt="인증 앱 등록용 QR" width="210" style="max-width:100%;margin:auto" src="'+E(qr)+'">':''}
+  <label>인증 앱의 6자리 번호<input class="field" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+  <span class="meta" role="alert"></span><button class="btn">${setup?'등록 완료':'확인'}</button>
+  <button type="button" class="btn ghost" ${setup?'data-close':'data-logout'}>${setup?'취소':'로그아웃'}</button></form>`;
+}
+async function startFactor(b){
+  if(!LIVE||!isAdmin()||b.disabled)return;
+  b.disabled=true;
+  try{
+    const {data,error}=await sb.auth.mfa.listFactors();
+    if(error)throw error;
+    if(data.totp.length)return toast('이미 2단계 인증이 설정되어 있어요.');
+    const result=await sb.auth.mfa.enroll({factorType:'totp',issuer:'전북스쿨',friendlyName:'전북스쿨 '+Date.now()});
+    if(result.error)throw result.error;
+    const factor=result.data;
+    if(!b.isConnected){await sb.auth.mfa.unenroll({factorId:factor.id});return}
+    dlg(factorForm(factor.id,factor.totp.qr_code));
+    const form=$('#secondStep');
+    $('#dlg').addEventListener('close',()=>{
+      form.remove();
+      if(!form.confirmed&&!form.verifying)sb.auth.mfa.unenroll({factorId:factor.id}).catch(()=>{});
+    },{once:true});
+  }catch{toast('인증 앱 등록을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.')}
+  finally{b.disabled=false}
+}
+async function verifyFactor(f){
+  if(f.verifying)return;
+  const code=f.elements.code.value,err=f.querySelector('[role=alert]');
+  if(!/^[0-9]{6}$/.test(code))return;
+  f.verifying=true;authState.busy=1;
+  try{
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:f.dataset.factor,code});
+    if(error){err.textContent='인증번호를 확인하고 다시 입력해 주세요.';f.elements.code.value='';return}
+    f.confirmed=true;secondStep=null;
+    if($('#dlg').open)$('#dlg').close();
+    await loadRemote();
+    toast('2단계 인증을 완료했어요.');
+  }catch{err.textContent='연결 상태를 확인한 뒤 다시 시도해 주세요.'}
+  finally{f.verifying=false;authState.busy=0}
+}
 function passwordForm(inDialog=false){
   return `<form id="newpass" style="display:grid;gap:12px">${inDialog?dh('비밀번호 설정·변경'):'<h2>비밀번호 설정</h2>'}
   <p class="meta">${E(authState.user?.email||'')}<br>앞으로 웹메일 주소와 이 비밀번호로 바로 로그인할 수 있어요.</p>
+  ${inDialog?'<label>현재 비밀번호<input type="password" class="field" name="current" autocomplete="current-password" required></label>':''}
   <label>새 비밀번호 (10자 이상)<input type="password" class="field" name="pw" autocomplete="new-password" minlength="10" required placeholder="10자 이상 입력"></label>
   <label>새 비밀번호 확인<input type="password" class="field" name="again" autocomplete="new-password" minlength="10" required placeholder="한 번 더 입력"></label>
   <span class="meta" style="color:var(--rose-d)" role="alert"></span>
@@ -904,6 +950,7 @@ function passwordForm(inDialog=false){
 function gateView(){
   if(LIVE&&!sb)return `<section class="card gate"><span class="badge">${I('lock')}연결 확인 필요</span><h1>인증 서버에 연결하지 못했어요</h1><p class="meta">네트워크 연결이나 차단 프로그램을 확인한 뒤 새로고침해 주세요. 보호를 위해 오프라인 상태에서는 글이 열리지 않습니다.</p><button class="btn" onclick="location.reload()" style="width:100%;margin-top:16px">새로고침</button></section>`;
   if(authState.loading)return `<section class="card gate"><p class="meta">교사 인증 상태를 확인하고 있어요…</p></section>`;
+  if(LIVE&&secondStep)return factorForm(secondStep);
   if(LIVE&&authState.user&&S.me.status!=='approved'){
     return `<section class="card gate"><span class="badge">${I('lock')}교사 인증 대기</span><h1>인증 상태를 확인하고 있어요</h1><p class="meta">${S.me.status==='blocked'?'이용이 제한된 계정이에요. 운영자에게 문의해 주세요.':'허용된 전북교육청 웹메일이 아니거나 관리자 확인 대기 중이에요. 승인 전에는 모든 글이 비공개로 보호됩니다.'}</p><div class="row" style="margin-top:18px"><button class="btn ghost" data-logout>로그아웃</button></div></section>`;
   }
@@ -1246,12 +1293,14 @@ async function hydrateSignedUrls(){
   const nodes=[...document.querySelectorAll('[data-spath]')];
   const missing=[...new Set(nodes.map(el=>el.dataset.spath).filter(p=>p&&!(signedCache.get(p)?.exp>Date.now()+60000)))];
   if(missing.length){
-    const {data}=await sb.storage.from('attachments').createSignedUrls(missing,3600);
-    (data||[]).forEach(item=>{if(item.path&&item.signedUrl)signedCache.set(item.path,{url:item.signedUrl,exp:Date.now()+3500*1000})});
+    const uid=authState.user.id;
+    const {data}=await sb.storage.from('attachments').createSignedUrls(missing,300);
+    if(isLocked()||uid!==authState.user?.id)return;
+    (data||[]).forEach(item=>{if(item.path&&item.signedUrl)signedCache.set(item.path,{url:item.signedUrl,exp:Date.now()+280*1000})});
   }
   nodes.forEach(el=>{
     const c=signedCache.get(el.dataset.spath);
-    if(!c)return;
+    if(!c||c.exp<=Date.now())return;
     if(el.tagName==='IMG')el.src=c.url;
     else if(el.tagName==='A')el.href=c.url;
   });
@@ -1443,6 +1492,7 @@ function profile(){
     ${!LIVE?`<label class="chk"><input type="checkbox" name="showEx" ${S.hideEx?'':'checked'}><span>체험용 예시 글 함께 보기</span></label><label class="chk"><input type="checkbox" name="adminDemo" ${isAdmin()?'checked':''}><span>체험용 관리자 권한 켜기</span></label>`:''}
     <button class="btn" style="width:100%;margin-top:16px">저장하기</button>
     ${isAdmin()?`<button type="button" class="btn soft" data-goadmin style="width:100%;margin-top:8px">관리자 관리 화면</button>`:''}
+    ${LIVE&&isAdmin()?'<button type="button" class="btn ghost" data-setupfactor>관리자 2단계 인증</button>':''}
     ${LIVE?`<div class="row" style="margin-top:8px"><button type="button" class="btn ghost" data-password style="flex:1">비밀번호 변경</button><button type="button" class="btn ghost" data-logout style="flex:1">로그아웃</button></div>`:`<button type="button" class="btn ghost" data-lockpreview style="width:100%;margin-top:8px">비로그인 잠금 화면 미리보기</button>`}
   </form>`);
   hydrateIcons();
@@ -1670,6 +1720,8 @@ async function loadRemote(){
   if(!LIVE)return;
   const {data:{session}}=await sb.auth.getSession();
   if(isAuthHash&&location.hash&&!location.hash.startsWith('#/')){try{history.replaceState(null,'',location.pathname+location.search+cur)}catch(e){}}
+  if(authState.user?.id!==session?.user?.id){signedCache.clear();avatarUrls.clear()}
+  secondStep=null;
   authState.user=session?.user||null;
   if(authState.user&&(!allowedEmail(authState.user.email)||!authState.user.email_confirmed_at)){
     authState.user=null;msg='인증된 전북교육청 웹메일만 사용할 수 있어요.';await sb.auth.signOut({scope:'local'});
@@ -1684,6 +1736,13 @@ async function loadRemote(){
   guestAuthRequested=false;
   if(new URLSearchParams(location.search||'').has('auth')){try{const url=new URL(location.href);url.searchParams.delete('auth');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}catch{}}
   const uid=authState.user.id;
+  const verified=authState.user.factors?.find(x=>x.factor_type==='totp'&&x.status==='verified');
+  if(verified){
+    const level=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(level.data?.currentLevel!=='aal2'){
+      secondStep=verified.id;S.posts=[];authState.loading=false;draw();return;
+    }
+  }
   const {data:prof}=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
   if(!prof){S.me={a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'pending'};authState.loading=false;draw();return}
   S.me={changed:prof.nickname_changed_at,hasIcon:Boolean(prof.has_icon),a:prof.nickname,lv:SCHOOLS.includes(prof.school_level)?prof.school_level:'초등',r:prof.region,role:prof.role,status:prof.status,onboarded:prof.onboarded};
@@ -1781,6 +1840,15 @@ document.addEventListener('click',async e=>{
   if(!e.target.closest('header'))toggleSearch(false);
   if(e.target.id==='sheetBg'){closeSheet();return}
 
+  const picture=e.target.closest('a[data-spath]');
+  if(LIVE&&picture&&!(signedCache.get(picture.dataset.spath)?.exp>Date.now())){
+    e.preventDefault();
+    if(isLocked())return;
+    await hydrateSignedUrls();
+    if(picture.isConnected&&signedCache.get(picture.dataset.spath)?.exp>Date.now())picture.click();
+    else toast('이미지를 다시 열 수 없어요. 게시글을 확인해 주세요.');
+    return;
+  }
   const dl=e.target.closest('[data-dlpath]');
   if(dl){
     e.preventDefault();
@@ -1835,6 +1903,7 @@ document.addEventListener('click',async e=>{
   if(d.solve)return resolvePost(d.solve,d.answer);
   if('sheetclose' in d){closeSheet();return}
   if(d.mode){if(authState.busy)return;const inp=$('#account input[name=email]');if(inp)authState.email=inp.value.trim();mode=d.mode;msg='';draw();return}
+  if('setupfactor' in d)return startFactor(b);
   if('password' in d){$('#dlg').close();dlg(passwordForm(true));return}
   if('passcancel' in d){if(saving)return;if(!setPass)return $('#dlg').close();d.logout=''}
   if(d.legal)return legalDlg(d.legal);
@@ -1990,6 +2059,7 @@ async function submit(f){
   const fid=isQuickReply?'cmf':isTodo?'tf':f.getAttribute('id');
   const fd=new FormData(f),v=Object.fromEntries([...fd].filter(([,x])=>typeof x==='string').map(([k,x])=>[k,x.trim()]));
 
+  if(fid==='secondStep')return verifyFactor(f);
   if(fid==='account'){
     if(authState.busy||(mode!=='login'&&cdLeft()>0))return;
     authState.email=v.email.toLowerCase();
@@ -2015,7 +2085,8 @@ async function submit(f){
     try{
       const {data:{user}}=await sb.auth.getUser();
       if(!user?.email_confirmed_at||!allowedEmail(user.email)||user.id!==authState.user?.id||S.me.status!=='approved')return err.textContent='인증된 계정으로 다시 로그인해 주세요.';
-      const {error}=await sb.auth.updateUser({password:pw});
+      const {error}=await sb.auth.updateUser({password:pw,...(wasGate?{}:{current_password:String(fd.get('current')||'')})});
+      if(error&&!wasGate&&error.code!=='same_password')return err.textContent='현재 비밀번호를 확인해 주세요. 계속 실패하면 로그인 화면에서 비밀번호 설정·찾기를 이용해 주세요.';
       if(error)return err.textContent=error.code==='same_password'?'기존과 다른 새 비밀번호를 입력해 주세요.':'저장하지 못했어요. 새 설정 링크를 받아 다시 시도해 주세요.';
       f.reset();if($('#dlg').open)$('#dlg').close();
       setPass=false;mode='login';msg='';
@@ -2249,7 +2320,7 @@ if(LIVE){
   if(sb){
     sb.auth.onAuthStateChange(ev=>{
       if(ev==='PASSWORD_RECOVERY')setPass=true;
-      if(ev==='SIGNED_OUT'){initRemember();mode='login';msg='';setPass=false}
+      if(ev==='SIGNED_OUT'){secondStep=null;signedCache.clear();avatarUrls.clear();initRemember();mode='login';msg='';setPass=false}
       if(['SIGNED_IN','SIGNED_OUT','PASSWORD_RECOVERY'].includes(ev)&&!authState.busy)setTimeout(loadRemote,0);
     });
     loadRemote();
