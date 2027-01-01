@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="./site.webmanifest">
 <title>전북스쿨 | 전북 교사 커뮤니티</title>
 <link rel="icon" href="./favicon.ico?v=1" sizes="16x16 32x32 48x48">
@@ -116,6 +119,7 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .chips button,.chips a{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 13px;min-height:35px;font-size:14px;color:var(--ink);display:inline-flex;align-items:center;gap:4px}
 .chips button:hover,.chips a:hover{border-color:#dfaab6;background:#fff9fa}
 .chips .on{background:var(--rose);border-color:var(--rose);color:#fff;font-weight:600}
+.chips .on:hover{background:var(--rose-d);border-color:var(--rose-d);color:#fff}
 .slim-sel{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;min-height:35px;font-size:13.5px;color:var(--ink)}
 
 .bulletin{display:flex;align-items:center;gap:10px;padding:11px 14px;background:#fff;border:1px solid var(--line);border-radius:13px;margin-bottom:12px;font-size:14px}
@@ -140,7 +144,7 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .act button,.act a{display:flex;align-items:center;gap:5px;min-height:40px;padding:0 10px;border-radius:10px;color:var(--sub);font-size:14px}
 .act button:hover,.act a:hover{background:var(--blush);color:var(--rose-d)}
 .act svg{width:19px;height:19px}
-.act .on{color:var(--rose);font-weight:600}.act .on svg{fill:currentColor}
+.act .on{color:var(--rose-d);font-weight:600}.act .on svg{fill:currentColor}
 .act .end{margin-left:auto}
 .qna-badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:7px;flex:none}
 .qna-badge.done{background:var(--sage);color:var(--sage-t)}
@@ -166,7 +170,7 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .tt{display:flex;align-items:center;gap:7px;min-width:0}
 .tt b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .no .tt b{font-weight:700}
-.tt i{font-style:normal;font-weight:700;font-size:14px;color:var(--rose);flex:none;font-variant-numeric:tabular-nums}
+.tt i{font-style:normal;font-weight:700;font-size:14px;color:var(--rose-d);flex:none;font-variant-numeric:tabular-nums}
 .tt svg.i{width:16px;height:16px;color:var(--sub)}
 .bm{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--sub);font-size:13.5px;white-space:nowrap}
 .bm .av{width:22px;height:22px;font-size:11px}
@@ -456,6 +460,9 @@ if(authErr){try{history.replaceState(null,'',location.pathname+location.search+'
 
 const PAGE_SIZE=60,BATCH=20,MAX_FILES=5,MAX_FILE_SIZE=15*1024*1024;
 const ALLOWED_EXT=['jpg','jpeg','png','webp','gif','pdf','hwp','hwpx','doc','docx','xls','xlsx','ppt','pptx','zip','txt'];
+// Storage 버킷(attachments)의 allowed_mime_types와 1:1로 맞춘 확장자별 MIME (supabase/schema.sql 14번 섹션)
+const MIME_BY_EXT={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',pdf:'application/pdf',hwp:'application/x-hwp',hwpx:'application/x-hwpx',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',zip:'application/zip',txt:'text/plain'};
+const uploadType=f=>{const p=String(f&&f.name||'').split('.');const ext=p.length>1?p.pop().toLowerCase():'';return MIME_BY_EXT[ext]||(f&&f.type)||'application/octet-stream'};
 const IMG_EXT=['jpg','jpeg','png','webp','gif'];
 const REG=['전주','군산','익산','정읍','남원','김제','완주','진안','무주','장수','임실','순창','고창','부안'];
 const SCHOOLS=['유치원','초등','중등','고등'];
@@ -1702,7 +1709,7 @@ async function uploadStagedFiles(){
   for(let i=0;i<wfStagedFiles.length;i++){
     const f=await compactPaste(wfStagedFiles[i]),ext=extOf(f.name);
     const path=`${uid}/${Date.now()}_${i}_${Math.random().toString(36).slice(2,8)}.${ext}`;
-    const {error}=await sb.storage.from('attachments').upload(path,f,{upsert:false,contentType:f.type||undefined});
+    const {error}=await sb.storage.from('attachments').upload(path,f,{upsert:false,contentType:uploadType(f)});
     if(error){
       if(uploaded.length)await sb.storage.from('attachments').remove(uploaded.map(u=>u.path));
       throw new Error(error.message||'파일 업로드 실패');

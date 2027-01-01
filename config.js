@@ -5,5 +5,5 @@ window.JBSCHOOL_CONFIG = {
   supabaseUrl: 'https://snaiixfkwvjhjmesbwvi.supabase.co',
   supabaseAnonKey: 'sb_publishable_rUYAYAydpD6qLK_Oh-BY6g_B-ll92vA',
   allowedDomains: ['jbedu.kr', 'jbe.go.kr'],
-  operatorEmail: ''
+  operatorEmail: 'kimhh0904@gmail.com'
 };

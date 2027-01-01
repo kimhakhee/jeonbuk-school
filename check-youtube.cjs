@@ -122,8 +122,12 @@ const evilBtn={dataset:{yt:'x" onload="alert(1)'},closest:s=>s==='.yt-lite'?evil
 await clickHandler({target:{closest:s=>s==='.yt-lite'?evilBtn:null},preventDefault(){},stopPropagation(){}});
 assert(!badReplace,'invalid data-yt must not be embedded');
 
-// 9) CSP 메타 태그 없음(임베드 차단 헤더 없음) 확인
-assert(!/<meta[^>]+Content-Security-Policy/i.test(htmlFile),'no CSP meta tag in index.html');
+// 9) CSP 메타 태그: YouTube 썸네일·iframe과 Supabase·폰트를 허용하고 메타 미지원 지시어는 없음
+const cspM=(htmlFile.match(/<meta[^>]+http-equiv="Content-Security-Policy"[^>]+content="([^"]+)"/i)||[])[1]||'';
+assert(cspM,'CSP meta tag exists');
+for(const need of ["default-src 'self'","script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net","style-src 'self' 'unsafe-inline' https://fonts.googleapis.com","font-src 'self' https://fonts.gstatic.com","img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co","connect-src 'self' https://*.supabase.co wss://*.supabase.co","frame-src https://www.youtube-nocookie.com","object-src 'none'","base-uri 'self'","form-action 'self'"])assert(cspM.includes(need),'CSP missing '+need);
+assert(!/frame-ancestors|report-uri|report-to|sandbox/i.test(cspM),'CSP meta must not contain unsupported directives');
+assert(htmlFile.includes('<link rel="preconnect" href="https://fonts.googleapis.com">')&&htmlFile.includes('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'),'font preconnect links');
 console.log('PASS youtube-preview');
 })().catch(e=>{console.error(e);process.exit(1)});
 `);

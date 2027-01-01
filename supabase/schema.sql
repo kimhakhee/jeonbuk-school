@@ -945,14 +945,33 @@ grant select on public.comments_feed to authenticated;
 grant select on public.admin_pending_users to authenticated;
 
 -- ============================================================================
--- 14. 비공개 첨부파일 Storage 버킷(attachments, 15MB) 및 확장자 화이트리스트 RLS
+-- 14. 비공개 첨부파일 Storage 버킷(attachments, 15MB) · 확장자/MIME 화이트리스트 RLS
 -- ============================================================================
+-- 허용 확장자(16종): jpg jpeg png webp gif pdf hwp hwpx doc docx xls xlsx ppt pptx zip txt
+-- allowed_mime_types는 아래 확장자 화이트리스트와 1:1 대응하는 MIME만 담는다(다른 확장자·HTML/SVG/실행파일 없음).
+-- index.html의 ALLOWED_EXT·MIME_BY_EXT와 같은 목록을 유지할 것.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('attachments', 'attachments', false, 15728640, null)
+values (
+  'attachments', 'attachments', false, 15728640,
+  array[
+    'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+    'application/pdf',
+    'application/x-hwp', 'application/haansofthwp', 'application/vnd.hancom.hwp',
+    'application/x-hwpx', 'application/haansofthwpx', 'application/vnd.hancom.hwpx', 'application/hwp+zip',
+    'application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'application/zip', 'application/x-zip-compressed',
+    'text/plain'
+  ]
+)
 on conflict (id) do update
 set public = false,
     file_size_limit = 15728640,
-    allowed_mime_types = null;
+    allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "attachments_select_approved" on storage.objects;
 create policy "attachments_select_approved" on storage.objects
