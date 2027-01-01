@@ -23,6 +23,11 @@ assert(!welcomeHTML.includes('rel="noopener"'));
 for(const html of [welcomeHTML,indexHTML]){assert(html.includes('property="og:image"'));assert(html.includes('<noscript>'))}
 assert(/supabase-js@2\.91\.0\/dist\/umd\/supabase\.js" integrity="sha384-[A-Za-z0-9+/]{64}" crossorigin="anonymous"/.test(indexHTML));
 assert(welcomeHTML.includes('noindex,nofollow'));
+assert(welcomeHTML.includes('https://www.sunchang.go.kr/tour')&&!welcomeHTML.includes('old.sunchang.go.kr'));
+assert(welcomeHTML.includes('https://k-knowledge.kr/srch/read.jsp?id=292765282')&&!welcomeHTML.includes('filedown.php'));
+for(const html of [welcomeHTML,indexHTML])assert(!/fonts\.googleapis\.com|fonts\.gstatic\.com|Gowun Dodum/.test(html));
+assert(indexHTML.includes("tab('#/b/meet','meet','지역 모임'"));
+for(const bg of ['#fbf8f5','#ffffff','#f4efea'])assert(a11y.colorContrast(bg,'#ad3f4b')>=3,'focus outline');
 const js=fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0];
 const m=new Map(),localStorage={getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)};
 const history={replaceState(s){this.state=s},pushState(s){this.state=s}},self={},top=self;let scrollY=325;const scrollTo=(x,y)=>{scrollY=y};

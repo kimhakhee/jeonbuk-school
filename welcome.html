@@ -29,11 +29,11 @@
 :root{--rose:#c24a54;--bg:#fbf8f5;--paper:#fffdfb;--ink:#292725;--muted:#726c66;--line:#e9e2dc;--pick:#c24a54;--pick-label:#fff;--pick-heading:#c24a54}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);font:var(--jb-body)/1.55 var(--jb-font);color:var(--ink);word-break:keep-all}
+body{margin:0;background:var(--bg);font:var(--jb-body)/1.65 var(--jb-font);color:var(--ink);word-break:keep-all}
 button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #7855b6;outline-offset:4px}
 header{background:#fffdfb;border-bottom:1px solid var(--line)}
 .top{max-width:1450px;margin:auto;min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:14px 38px}
-.brand{display:flex;align-items:center;gap:8px;font-family:'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:700;color:var(--rose);font-size:24px;line-height:1.4;white-space:nowrap}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--jb-font);font-weight:700;color:var(--rose);font-size:24px;line-height:1.4;white-space:nowrap}
 .brand svg{width:31px;height:31px}
 nav{display:flex;gap:24px;color:#5e5650;font-size:14px;font-weight:650}
 nav a:hover{color:var(--rose)}
@@ -156,7 +156,16 @@ nav>a[aria-current="page"]{color:var(--rose);font-weight:800}
  .sub-actions{margin:26px 0}
 }
 .news-panel{width:220px;grid-template-columns:1fr}
-@media(max-width:720px){.top nav{flex-wrap:wrap;gap:8px 15px}.news-panel{width:min(220px,calc(100vw - 24px))}}
+@media(max-width:720px){
+ .top nav{display:grid;grid-template-columns:repeat(4,max-content);justify-content:center;align-items:center;gap:0 clamp(5px,1.5vw,10px);padding:0;font-size:12px;letter-spacing:-.035em}
+ .top nav>a,.top nav .edu-menu summary{display:flex;align-items:center;justify-content:center;min-height:44px;white-space:nowrap;padding:0 2px}
+ .top nav .edu-menu summary{gap:3px;font-size:12px}.top nav .edu-menu summary svg{flex:none;width:9px}
+ .edu-panel{max-width:calc(100% - 24px)}
+ .news-panel{width:min(220px,calc(100vw - 24px))}
+ .welcome-legal{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+ .welcome-legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 5px}
+}
+@media(max-width:374px){.top nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}.top nav .edu-menu{justify-self:stretch}.edu-panel a{font-size:12px;padding:9px 7px}}
 .smallbtn,.cta{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap}.welcome-legal a:hover{text-decoration:underline}
 
 .intro-mobile-break{display:none}
@@ -175,7 +184,7 @@ nav>a[aria-current="page"]{color:var(--rose);font-weight:800}
 <header id="home"><div class="top">
 <a class="brand" href="#home" aria-label="전북스쿨 홈"><img class="brand-mark" src="./brand-wordmark.svg?v=20270101-logo1" alt="전북스쿨" width="128" height="34"></a>
 <nav aria-label="소개 메뉴"><a href="#about">전북스쿨 소개</a><a href="#guide">이용 안내</a><details class="edu-menu" id="eduMenu"><summary>교육청 바로가기<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="edu-panel"><a class="edu-main" href="https://www.jbe.go.kr/index.do" target="_blank" rel="noopener noreferrer">전북특별자치도교육청</a><a href="https://office.jbedu.kr/gce" target="_blank" rel="noopener noreferrer">고창교육지원청</a><a href="https://office.jbedu.kr/jbgse/index.do" target="_blank" rel="noopener noreferrer">군산교육지원청</a><a href="https://office.jbedu.kr/jbgje/index.do" target="_blank" rel="noopener noreferrer">김제교육지원청</a><a href="https://office.jbedu.kr/jbnwe/index.do" target="_blank" rel="noopener noreferrer">남원교육지원청</a><a href="https://office.jbedu.kr/jbmje/index.do" target="_blank" rel="noopener noreferrer">무주교육지원청</a><a href="https://office.jbedu.kr/jbbae/index.do" target="_blank" rel="noopener noreferrer">부안교육지원청</a><a href="https://office.jbedu.kr/jbsce/index.do" target="_blank" rel="noopener noreferrer">순창교육지원청</a><a href="https://office.jbedu.kr/jbwje/index.do" target="_blank" rel="noopener noreferrer">완주교육지원청</a><a href="https://office.jbedu.kr/jbise/index.do" target="_blank" rel="noopener noreferrer">익산교육지원청</a><a href="https://office.jbedu.kr/jbime/index.do" target="_blank" rel="noopener noreferrer">임실교육지원청</a><a href="https://office.jbedu.kr/jbjse/index.do" target="_blank" rel="noopener noreferrer">장수교육지원청</a><a href="https://office.jbedu.kr/jeonjuedu/index.do" target="_blank" rel="noopener noreferrer">전주교육지원청</a><a href="https://office.jbedu.kr/jbjue" target="_blank" rel="noopener noreferrer">정읍교육지원청</a><a href="https://office.jbedu.kr/jbjae/index.do" target="_blank" rel="noopener noreferrer">진안교육지원청</a></div></details><details class="edu-menu news-menu" id="newsMenu"><summary>교육신문 바로가기<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="edu-panel news-panel"><a href="https://edujb.com/" target="_blank" rel="noopener noreferrer">전북미래교육신문</a><a href="https://jben.kr/" target="_blank" rel="noopener noreferrer">전북교육신문</a></div></details></nav>
-<div class="top-actions"><a class="smallbtn" href="./?auth=join&amp;v=20270101-polish1">회원가입</a><a class="smallbtn primary" href="./?auth=login&amp;v=20270101-polish1">로그인</a></div>
+<div class="top-actions"><a class="smallbtn" href="./?auth=join&amp;v=20270101-ux2">회원가입</a><a class="smallbtn primary" href="./?auth=login&amp;v=20270101-ux2">로그인</a></div>
 </div></header>
 <noscript><p class="js-required" role="status">전북스쿨을 이용하려면 브라우저에서 JavaScript를 켠 후 새로고침해 주세요.</p></noscript>
 <main id="home-content">
@@ -183,7 +192,7 @@ nav>a[aria-current="page"]{color:var(--rose);font-weight:800}
 <span class="eyebrow">전북 교육을 위한 따뜻한 연결</span>
 <h1>전북의 선생님, <em>서로를 잇다.</em></h1>
 <p>전북 14개 지역의 선생님들이 함께 배우고 성장하는<br class="intro-mobile-break"> 전라북도 교사 광장입니다.</p>
-<div class="ctas"><a class="cta primary" href="./?auth=login&amp;v=20270101-polish1">로그인</a><a class="cta secondary" href="./?auth=join&amp;v=20270101-polish1">회원가입</a></div>
+<div class="ctas"><a class="cta primary" href="./?auth=login&amp;v=20270101-ux2">로그인</a><a class="cta secondary" href="./?auth=join&amp;v=20270101-ux2">회원가입</a></div>
 </section>
 <section id="region-map" class="experience" aria-label="전북 14개 시군 지역 지도와 네 가지 특징">
 <div class="column left"><article class="feature" id="f0"></article><article class="feature" id="f1"></article></div>
@@ -195,12 +204,12 @@ nav>a[aria-current="page"]{color:var(--rose);font-weight:800}
 </div>
 <div class="column right"><article class="feature" id="f2"></article><article class="feature" id="f3"></article></div>
 </section>
-<footer class="foot" id="notes"><strong>전북스쿨 · 전북 교사 커뮤니티</strong><span>전북교육청 웹메일 인증 교사에게만 커뮤니티가 공개됩니다.</span><span class="welcome-legal"><a href="./?auth=login&amp;v=20270101-polish1&amp;legal=terms">이용약관</a> · <a href="./?auth=login&amp;v=20270101-polish1&amp;legal=privacy">개인정보 처리방침</a></span></footer>
+<footer class="foot" id="notes"><strong>전북스쿨 · 전북 교사 커뮤니티</strong><span>전북교육청 웹메일 인증 교사에게만 커뮤니티가 공개됩니다.</span><span class="welcome-legal"><a href="./?auth=login&amp;v=20270101-ux2&amp;legal=terms">이용약관</a> · <a href="./?auth=login&amp;v=20270101-ux2&amp;legal=privacy">개인정보 처리방침</a></span></footer>
 <details class="sources"><summary>지도 및 지역 이야기 자료 출처</summary><p>행정 경계: 통계청 SGIS 2020년 자료 기반 <a href="https://github.com/swcho/korea-maps" target="_blank" rel="noopener noreferrer">korea-maps</a>에서 단순화한 SVG를 가져와 전주시의 두 자치구 경계를 합쳐 14개 시군으로 표현했습니다. 간략화한 안내 지도이며 법적 행정경계 용도로 사용할 수 없습니다. 일러스트는 실제 사진이 아닌 직접 제작한 상징 그림입니다.</p><p>지역의 대표 소재는 전북특별자치도·시군 문화관광·한국관광공사 및 전북연구원 자료를 참고하여 새롭게 작성했습니다.</p>
 <ul>
 <li><a href="https://www.jeonbuk.go.kr/newsroom/board/view.jeonbuk?boardId=BBS_0000090&dataSid=595262&menuCd=DOM_000001101000000000" target="_blank" rel="noopener noreferrer">전북특별자치도 한국관광 100선</a></li>
 <li><a href="https://kaaf.or.kr/DATA/download/2022/04/%EB%8C%80%ED%9A%8C%EC%95%88%EB%82%B4%EB%AC%B8202204201.pdf#page=6" target="_blank" rel="noopener noreferrer">전북 14개 시군 관광 안내 브로슈어</a></li>
-<li><a href="https://jthink.kr/jthink/2022/filedown.php?fn1=20240131162130_85731.pdf&fn2=23PR27_23JU11_%EC%A0%84%EB%B6%81+%EB%8C%80%ED%91%9C%EA%B4%80%EA%B4%91%EC%A7%80+%EC%9C%A1%EC%84%B1%EC%82%AC%EC%97%85+%EC%84%B1%EA%B3%BC+%EB%B0%8F+%EB%B0%9C%EC%A0%84%EB%B0%A9%EC%95%88+%EC%97%B0%EA%B5%AC_%EA%B9%80%ED%98%95%EC%98%A4.pdf&type=files#page=23" target="_blank" rel="noopener noreferrer">전북연구원 대표관광지 연구</a></li>
+<li><a href="https://k-knowledge.kr/srch/read.jsp?id=292765282" target="_blank" rel="noopener noreferrer">전북연구원 대표관광지 연구</a></li>
 <li><a href="https://tour.jb.go.kr/index.do?menuCd=DOM_000000109002004003" target="_blank" rel="noopener noreferrer">전주비빔밥</a> · <a href="https://www.hanjimuseum.co.kr/main/idx" target="_blank" rel="noopener noreferrer">전주한지박물관</a></li>
 <li><a href="https://access.visitkorea.or.kr/cos/detail.do?cotId=98233de3-8684-4fb8-895d-6f892611e70a" target="_blank" rel="noopener noreferrer">군산 근대문화 여행</a></li>
 <li><a href="https://www.iksan.go.kr/resource/tour/file/trip_guide2026.pdf" target="_blank" rel="noopener noreferrer">익산 여행안내</a></li>
@@ -211,7 +220,7 @@ nav>a[aria-current="page"]{color:var(--rose);font-weight:800}
 <li><a href="https://tour.muju.go.kr/tour/selectTourCntntsList.do?ctgryNo=80&key=720" target="_blank" rel="noopener noreferrer">무주 대표관광지</a></li>
 <li><a href="https://www.jangsu.go.kr/index.jangsu?menuCd=DOM_000000401003002000" target="_blank" rel="noopener noreferrer">장수 체험여행</a></li>
 <li><a href="https://www.imsil.go.kr/tour/index.imsil?menuCd=DOM_000000201002000000" target="_blank" rel="noopener noreferrer">임실 문화관광</a> · <a href="https://www.imsil.go.kr/tour/board/view.imsil?boardId=BBS_0000050&dataSid=515&menuCd=DOM_000000202002000000" target="_blank" rel="noopener noreferrer">성수산</a></li>
-<li><a href="https://old.sunchang.go.kr/index.sunchang?menuCd=DOM_000000401005004000" target="_blank" rel="noopener noreferrer">순창 문화관광</a></li>
+<li><a href="https://www.sunchang.go.kr/tour" target="_blank" rel="noopener noreferrer">순창 문화관광</a></li>
 <li><a href="https://www.gochang.go.kr/tour/board/view.gochang?boardId=BBS_0000398&dataSid=772619&menuCd=DOM_000000401005000000" target="_blank" rel="noopener noreferrer">고창 고인돌</a></li>
 <li><a href="https://www.buan.go.kr/tour/index.buan?menuCd=DOM_000000209002004000" target="_blank" rel="noopener noreferrer">부안 문화관광</a></li>
 </ul><small>지도 원본 라이선스: MIT, Copyright (c) 2022 StatGarten. <a href="https://github.com/swcho/korea-maps/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">라이선스 전문</a>.</small>

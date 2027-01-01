@@ -3,9 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="./site.webmanifest">
 <title>전북스쿨 | 전북 교사 커뮤니티</title>
 <meta name="description" content="전북 14개 지역의 선생님들이 함께 배우고 성장하는 교사 커뮤니티 전북스쿨입니다.">
@@ -24,7 +22,6 @@
 <link rel="icon" type="image/png" sizes="16x16" href="./icon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
 <link rel="stylesheet" href="./brand.css?v=20270101-type1">
 <script src="config.js?v=20270101-jbmail1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.js" integrity="sha384-1vZzpMA9zM/FgZ3vytg792eb58Gol6aHJqfvVZhI38dh7+a24GB0t8PlzGQNk4Uj" crossorigin="anonymous"></script>
@@ -44,7 +41,6 @@
   --lilac:#efeaf8;--lilac-t:#58448a;
   --sky:#e5f1f7;--sky-t:#2b5970;
   --body:var(--jb-font);
-  --disp:'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -54,9 +50,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:var(--jb-body)/1.65 var
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:inherit;text-decoration:none;cursor:pointer}
-:focus-visible{outline:2.5px solid #e08d9f;outline-offset:2px}
+:focus-visible{outline:2.5px solid var(--rose-d);outline-offset:2px}
 h1,h2,h3{font-weight:700;line-height:1.35;margin:0;letter-spacing:-.02em}
-.logo{font-family:var(--disp);font-weight:400}
 .wrap{max-width:1360px;margin:auto;padding:0 clamp(14px,2.6vw,36px)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
@@ -1254,7 +1249,7 @@ function draw(){
   if(locked){closeSheet();globalSearch.innerHTML=''}
   updateBellUI();
   $('#footNote').textContent=LIVE?'전북교육청 웹메일 인증 교사에게만 공개됩니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
-  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270101-polish1':'#/');return}
+  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270101-ux2':'#/');return}
   const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href','#/');
 
   let [r,v]=route(),h='';
@@ -1284,7 +1279,7 @@ function draw(){
   const tab=(href,i,n,on)=>`<a href="${href}" class="${on?'on':''}">${I(i)}${n}</a>`;
   $('#tabs').innerHTML=
     tab('#/','home','홈',!route()[0]||(route()[0]==='b'&&route()[1]==='talk'))+
-    tab('#/b/meet','meet','지역모임',r==='b'&&v==='meet')+
+    tab('#/b/meet','meet','지역 모임',r==='b'&&v==='meet')+
     `<button type="button" class="w" data-write="${r==='b'&&B[v]?v:'talk'}">${I('pen')}글쓰기</button>`+
     `<button type="button" class="${r==='b'&&v==='grade'?'on':''}" data-boards="grade">${I('grade')}학교급</button>`+
     `<button type="button" data-menu>${I('all')}메뉴</button>`;
@@ -1734,7 +1729,7 @@ async function loadRemote(){
     avatarUrls.clear();setPass=false;if($('#dlg').open)$('#dlg').close();
     S.me={a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'guest'};S.posts=[];authState.notifs=[];authState.loading=false;
     // Skip the landing redirect for explicit login, signup, auth callback/error or a protected deep link.
-    if(!guestAuthRequested&&!msg&&cur==='#/'){location.replace('./welcome.html?v=20270101-polish1');return}
+    if(!guestAuthRequested&&!msg&&cur==='#/'){location.replace('./welcome.html?v=20270101-ux2');return}
     draw();openPendingLegal();return;
   }
   guestAuthRequested=false;
