@@ -6,7 +6,7 @@
 <title>전북스쿨 | 전북 교사 커뮤니티</title>
 <meta name="description" content="전북 14개 지역의 선생님들이 함께 배우고 성장하는 교사 커뮤니티 전북스쿨입니다.">
 <meta name="theme-color" content="#c24a54">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="./site.webmanifest">
 <link rel="icon" href="./favicon.ico?v=1" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -15,6 +15,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png">
 <meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
 <style>
 :root{--rose:#c24a54;--bg:#fbf8f5;--paper:#fffdfb;--ink:#292725;--muted:#726c66;--line:#e9e2dc;--pick:#c24a54}
 *{box-sizing:border-box}
@@ -23,8 +25,8 @@ body{margin:0;background:var(--bg);font:16px/1.55 "Pretendard","Noto Sans KR","M
 button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #7855b6;outline-offset:4px}
 header{background:#fffdfb;border-bottom:1px solid var(--line)}
 .top{max-width:1450px;margin:auto;min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:14px 38px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:850;color:var(--rose);font-size:24px;letter-spacing:-1.2px}
-.brand svg{width:38px;height:38px}
+.brand{display:flex;align-items:center;gap:8px;font-family:'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:700;color:var(--rose);font-size:24px;line-height:1.4;white-space:nowrap}
+.brand svg{width:31px;height:31px}
 nav{display:flex;gap:24px;color:#5e5650;font-size:14px;font-weight:650}
 nav a:hover{color:var(--rose)}
 .top-actions{display:flex;align-items:center;gap:10px;white-space:nowrap}
@@ -76,7 +78,7 @@ h1 em{font-style:normal;color:var(--rose)}
 #toast.show{display:block}
 @media(min-width:1450px){.experience{gap:24px;min-height:530px}.feature-art{max-width:265px}.feature{min-height:222px}}
 @media(max-width:1030px){main{padding:0 20px}.top{padding:12px 20px}.experience{grid-template-columns:minmax(145px,1fr) minmax(350px,2.6fr) minmax(145px,1fr);gap:8px}.feature p{font-size:12px}.column{gap:16px}.feature{min-height:174px}.intro{padding-top:34px}nav{gap:14px}}
-@media(max-width:720px){.top{min-height:61px;padding:10px 16px}.brand{font-size:21px}.brand svg{width:31px;height:31px}nav{display:none}.smallbtn{padding:9px 10px;font-size:12px}.intro{padding:36px 0 18px}.intro p{font-size:14px;line-height:1.65}.cta{font-size:14px;padding:11px 20px;min-width:110px}.experience{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"map map" "left right";gap:12px;min-height:auto;align-items:start;padding:12px 0}.center{grid-area:map}.column.left{grid-area:left}.column.right{grid-area:right}.column{gap:10px}.feature{min-height:160px;padding:3px}.feature h3{font-size:14.5px}.feature p{min-height:35px;font-size:12px}.mapheading{min-height:0}.mapheading h2{font-size:23px}.mapheading p{font-size:12px}.regionbar button{min-height:30px;padding:5px 9px}.district .label{font-size:19px;stroke-width:2.8}#map{margin-top:4px}.mapnote{font-size:10px}.foot{justify-content:center;flex-wrap:wrap;text-align:center;gap:7px}.sources ul{columns:1}}
+@media(max-width:720px){.top{min-height:61px;padding:10px 16px}.brand{font-size:20px;gap:5px}.brand svg{width:25px;height:25px}nav{display:none}.smallbtn{padding:9px 10px;font-size:12px}.intro{padding:36px 0 18px}.intro p{font-size:14px;line-height:1.65}.cta{font-size:14px;padding:11px 20px;min-width:110px}.experience{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"map map" "left right";gap:12px;min-height:auto;align-items:start;padding:12px 0}.center{grid-area:map}.column.left{grid-area:left}.column.right{grid-area:right}.column{gap:10px}.feature{min-height:160px;padding:3px}.feature h3{font-size:14.5px}.feature p{min-height:35px;font-size:12px}.mapheading{min-height:0}.mapheading h2{font-size:23px}.mapheading p{font-size:12px}.regionbar button{min-height:30px;padding:5px 9px}.district .label{font-size:19px;stroke-width:2.8}#map{margin-top:4px}.mapnote{font-size:10px}.foot{justify-content:center;flex-wrap:wrap;text-align:center;gap:7px}.sources ul{columns:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 .edu-menu{position:relative;align-self:center}
@@ -90,7 +92,7 @@ h1 em{font-style:normal;color:var(--rose)}
 .edu-panel a:hover,.edu-panel a:focus-visible{background:#f5e8e8;color:var(--rose)}
 .edu-panel .edu-main{grid-column:1/-1;color:var(--rose);background:#f9eeee;margin-bottom:4px;font-weight:800;border-radius:8px}
 @media(max-width:720px){.top{position:relative;gap:8px}.top nav{display:flex;gap:0;font-size:13px}.top nav>a{display:none}.edu-menu{position:static}.edu-panel{top:calc(100% - 3px);width:min(310px,calc(100vw - 24px));left:50%}.top-actions{gap:4px}}
-@media(max-width:375px){.top{padding-left:10px;padding-right:10px;gap:5px}.brand{font-size:19px;gap:5px}.brand svg{width:28px;height:28px}.top .smallbtn{padding:8px}.edu-menu summary{gap:3px;font-size:11px}.edu-menu summary svg{width:9px}.top-actions{gap:2px}}
+@media(max-width:375px){.top{padding-left:10px;padding-right:10px;gap:5px}.brand{font-size:20px;gap:5px}.brand svg{width:25px;height:25px}.top .smallbtn{padding:8px}.edu-menu summary{gap:3px;font-size:11px}.edu-menu summary svg{width:9px}.top-actions{gap:2px}}
 [hidden]{display:none!important}
 nav>a[aria-current="page"]{color:var(--rose);font-weight:800}
 .subview{min-height:calc(100vh - 74px)}
