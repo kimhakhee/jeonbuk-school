@@ -1298,7 +1298,7 @@ function draw(){
   $('#bellBtn').hidden=locked;$('#scrapBtn').hidden=locked;$('#me').hidden=locked;$('#tabs').hidden=locked;
   if(locked){closeSheet();globalSearch.innerHTML=''}
   updateBellUI();
-  $('#footNote').textContent=LIVE?'인증을 마친 전북 교사에게만 커뮤니티를 공개합니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
+  $('#footNote').textContent=LIVE?'@jbedu.kr 웹메일 인증 회원에게만 공개합니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
   if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270102-privacy1':'#/');return}
   const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href','#/');
 
