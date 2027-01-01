@@ -1,3 +1,17 @@
 /* One immutable wordmark for welcome, auth and community. */
 .brand-mark{display:block;width:128px;height:auto;aspect-ratio:128/34;flex:none;max-width:none}
 @media(max-width:899px){.brand-mark{width:107px}}
+
+/* Shared typography for public pages, account screens and the community. */
+:root{
+  --jb-font:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  --jb-page:23px;
+  --jb-section:18px;
+  --jb-body:16px;
+  --jb-label:14.5px;
+  --jb-note:13.5px;
+  --jb-action:15px;
+}
+@media(max-width:899px){
+  :root{--jb-page:19px;--jb-section:16px;--jb-label:14px;--jb-note:13px;--jb-action:14px}
+}

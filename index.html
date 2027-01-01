@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
-<link rel="stylesheet" href="./brand.css?v=20270101-logo1">
+<link rel="stylesheet" href="./brand.css?v=20270101-type1">
 <script src="config.js?v=20270101-jbmail1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.js" integrity="sha384-1vZzpMA9zM/FgZ3vytg792eb58Gol6aHJqfvVZhI38dh7+a24GB0t8PlzGQNk4Uj" crossorigin="anonymous"></script>
 <style>
@@ -43,20 +43,20 @@
   --apricot:#ffeedd;--apricot-t:#7d491b;
   --lilac:#efeaf8;--lilac-t:#58448a;
   --sky:#e5f1f7;--sky-t:#2b5970;
-  --body:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
+  --body:var(--jb-font);
   --disp:'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR',sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 ::selection{background:#f7d1da;color:var(--ink)}
 html{scrollbar-gutter:stable}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(104px + env(safe-area-inset-bottom));accent-color:var(--rose)}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--jb-body)/1.65 var(--body);word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(104px + env(safe-area-inset-bottom));accent-color:var(--rose)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:inherit;text-decoration:none;cursor:pointer}
 :focus-visible{outline:2.5px solid #e08d9f;outline-offset:2px}
 h1,h2,h3{font-weight:700;line-height:1.35;margin:0;letter-spacing:-.02em}
-.logo,.gate h1{font-family:var(--disp);font-weight:400}
+.logo{font-family:var(--disp);font-weight:400}
 .wrap{max-width:1360px;margin:auto;padding:0 clamp(14px,2.6vw,36px)}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
@@ -83,7 +83,7 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .c3{background:var(--lilac);color:var(--lilac-t)}
 .c4{background:var(--sky);color:var(--sky-t)}
 
-.btn{background:var(--rose);color:#fff;border-radius:12px;padding:9px 16px;min-height:42px;font-size:15px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn{background:var(--rose);color:#fff;border-radius:12px;padding:9px 16px;min-height:42px;font-size:var(--jb-action);font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn:hover{background:var(--rose-d)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.soft{background:var(--blush);color:var(--rose-d)}
@@ -114,11 +114,15 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .row>.btn{flex:none}
 .sb{justify-content:space-between}
 .who{font-weight:600;font-size:15px;line-height:1.35}
-.meta{color:var(--sub);font-size:13.5px}
+.meta{color:var(--sub);font-size:var(--jb-note)}
 .tag{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:8px;white-space:nowrap}
 
 .phead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
-.phead h1{font-size:23px}
+.phead h1,.gate :is(h1,h2),.art h1{font-size:var(--jb-page)}
+.card>h2.section-title{font-size:var(--jb-section)}
+.gate label:not(.chk),dialog label:not(.chk){font-size:var(--jb-label);font-weight:600}
+.gate label .field{font-weight:400}
+.gate .meta,.gate .chk{font-size:var(--jb-note)}
 .phead p{margin:3px 0 0;color:var(--sub);font-size:14px}
 
 .bar-filter{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -143,7 +147,7 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .compose-safe{color:var(--sub);font-size:12.5px;line-height:1.5;margin:8px 2px 0;padding:0 2px}
 
 .post .txt{margin:11px 0 8px;white-space:pre-wrap}
-.post h3{font-size:18px;margin-top:11px}
+.post h3{font-size:var(--jb-section);margin-top:11px}
 .post h3 a:hover{color:var(--rose)}
 .post h3+.txt{margin-top:5px}
 .clip{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
@@ -215,8 +219,8 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .yt-open:hover{background:var(--rose)}
 .yt-card.playing .yt-open{display:none}
 
-.art h1{font-size:23px;margin:10px 0 12px}
-.art .txt{border-top:1px solid var(--line);padding-top:16px;margin-top:14px;min-height:100px;font-size:16.5px;line-height:1.78}
+.art h1{margin:10px 0 12px}
+.art .txt{border-top:1px solid var(--line);padding-top:16px;margin-top:14px;min-height:100px;font-size:var(--jb-body);line-height:1.78}
 .pn a{display:flex;gap:14px}
 .pn span{color:var(--sub);flex:none;font-size:13.5px}
 .pn b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -264,8 +268,8 @@ textarea.field{min-height:150px;resize:vertical;line-height:1.65}
 .empty p{margin:0}
 
 .gate{max-width:460px;margin:38px auto 24px}
-.gate .badge{display:inline-flex;align-items:center;gap:6px;background:var(--blush);color:var(--rose-d);border-radius:99px;padding:5px 13px;font-size:13.5px;font-weight:600;margin-bottom:12px}
-.gate h1{font-size:27px;margin-bottom:8px}
+.gate .badge{display:inline-flex;align-items:center;gap:6px;background:var(--blush);color:var(--rose-d);border-radius:99px;padding:5px 13px;font-size:var(--jb-note);font-weight:600;margin-bottom:12px}
+.gate h1{margin-bottom:8px}
 .gate ul{margin:14px 0 0;padding-left:19px;color:var(--sub);font-size:14px}
 .gate li+li{margin-top:4px}
 .gate .notice-msg{background:#fff6f7;border:1px solid #f0cbd3;color:var(--rose-d);padding:10px 13px;border-radius:12px;font-size:14px;margin:10px 0}
@@ -297,10 +301,10 @@ dialog label .field{margin-top:5px;display:block;font-weight:400}
 dialog label.chk{display:flex;align-items:center;gap:9px;cursor:pointer;margin-top:10px;font-weight:400}
 dialog label.chk input{width:19px;height:19px;accent-color:var(--rose);flex:none}
 
-footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
+footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
 #footNote{font-size:inherit}
 .legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
-.legal button{color:var(--sub);font-size:13.5px;padding:3px 0;text-decoration:underline;text-underline-offset:3px}
+.legal button{color:var(--sub);font-size:var(--jb-note);padding:3px 0;text-decoration:underline;text-underline-offset:3px}
 .legal button:hover{color:var(--rose-d)}
 
 .tabs{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
@@ -396,15 +400,15 @@ footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
 @media(max-width:899px){
   .wrap{padding-inline:14px}
   .logo{font-size:20px;line-height:1.4}
-  .art h1,.post h3{font-size:18px;line-height:1.4}
-  .phead h1{font-size:19px}
-  .phead h1.talk-title{font-size:17px;font-weight:600;letter-spacing:-.02em}
+  .post h3{line-height:1.4}
+  dialog h2{font-size:var(--jb-page)}
   .tt b,.cm p,.replies a.rline{font-size:15px;line-height:1.6}
   .art .txt,.post .txt,#wf .paper textarea,.compose textarea{font-size:16px;line-height:1.6}
   #wf .paper textarea{resize:none}
   .who,.bm .nm,.replies .rline b,.chips a,.chips button,.slim-sel{font-size:13px}
-  .meta,.bm,.tabs a,.tabs button,.replies a.rline.meta{font-size:12px}
-  .btn,.btn.sm,.todo label,.m-todo summary{font-size:14px}
+  .bm,.tabs a,.tabs button{font-size:12px}
+  .replies a.rline.meta{font-size:var(--jb-note)}
+  .btn,.btn.sm,.todo label,.m-todo summary{font-size:var(--jb-action)}
   .btn,.btn.sm,.chips button,.chips a,.slim-sel{min-height:40px}
   .field,.search input,.replies .rinput input,.cma input{font-size:16px}
   .post,.art,.compose,.bl>a,.bl-row>a,#wf .paper textarea{padding:14px}
@@ -1159,7 +1163,7 @@ function detail(id){
     const rbox=replyTarget.pid===p.id&&replyTarget.cid===c.id?`<form class="cm-reply" id="cmrf" data-id="${E(p.id)}" data-parent="${E(c.id)}"><div class="row sb"><span class="meta">↳ <b>${E(replyTarget.name)}</b>님에게 답글</span><button type="button" class="meta" data-replycancel>취소</button></div><div class="row" style="margin-top:8px"><input class="field" style="flex:1" name="x" maxlength="500" required placeholder="답글을 입력하세요"><button class="btn sm">등록</button></div></form>`:'';
     return renderCommentItem(p,c,!topIds.has(c.id))+(kids.length?`<div class="cm-children">${kids.map(k=>renderCommentItem(p,k,true)).join('')}</div>`:'')+rbox;
   }).join('');
-  return `<div style="max-width:760px;margin:auto"><p style="margin:0 0 8px"><a class="meta" style="display:inline-block;padding:6px 0" data-return href="${E(back)}">← ${E(backLabel)}</a></p>${body}<section class="card"><h2 style="font-size:18px;margin-bottom:10px">댓글 ${LIVE&&!p.cmLoaded?p.cc:cms.length}</h2>${LIVE&&!p.cmLoaded&&p.cc>cms.length?'<p class="meta">댓글을 불러오고 있어요…</p>':''}${cmHtml||'<p class="meta">첫 댓글로 따뜻한 한마디를 남겨 주세요.</p>'}<form class="row" id="cmf" data-id="${p.id}" style="margin-top:12px"><input class="field" style="flex:1" name="x" maxlength="500" required aria-label="댓글" placeholder="댓글 쓰기"><button class="btn">등록</button></form></section>${nx||pv?`<nav class="bl pn" aria-label="이전 글과 다음 글">${ln(nx,'다음 글')}${ln(pv,'이전 글')}</nav>`:''}<a class="btn soft" style="display:flex;width:100%" data-return href="${E(back)}">목록으로</a></div>`;
+  return `<div style="max-width:760px;margin:auto"><p style="margin:0 0 8px"><a class="meta" style="display:inline-block;padding:6px 0" data-return href="${E(back)}">← ${E(backLabel)}</a></p>${body}<section class="card"><h2 class="section-title" style="margin-bottom:10px">댓글 ${LIVE&&!p.cmLoaded?p.cc:cms.length}</h2>${LIVE&&!p.cmLoaded&&p.cc>cms.length?'<p class="meta">댓글을 불러오고 있어요…</p>':''}${cmHtml||'<p class="meta">첫 댓글로 따뜻한 한마디를 남겨 주세요.</p>'}<form class="row" id="cmf" data-id="${p.id}" style="margin-top:12px"><input class="field" style="flex:1" name="x" maxlength="500" required aria-label="댓글" placeholder="댓글 쓰기"><button class="btn">등록</button></form></section>${nx||pv?`<nav class="bl pn" aria-label="이전 글과 다음 글">${ln(nx,'다음 글')}${ln(pv,'이전 글')}</nav>`:''}<a class="btn soft" style="display:flex;width:100%" data-return href="${E(back)}">목록으로</a></div>`;
 }
 
 function adminView(){
@@ -1169,13 +1173,13 @@ function adminView(){
   const admCms=LIVE?authState.adminComments:S.posts.flatMap(p=>p.cm.filter(c=>c.hid||c.rc>0).map(c=>({...c,post_id:p.id})));
   const pend=LIVE?authState.pendingUsers:[];
   return `<div class="phead"><div><h1>관리자 관리</h1><p>신고·숨김 게시물과 회원 승인 상태를 관리합니다</p></div></div>
-  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">승인 대기·제한 회원 (${pend.length})</h2>${pend.map(u=>`<div class="adm-item"><div class="row sb" style="flex-wrap:wrap"><span><b>${E(u.nickname)}</b> · ${E(u.region)} · <span class="meta">${u.status==='blocked'?'차단됨':'승인 대기'} (${E(u.email||u.id.slice(0,8))})</span></span><span class="row"><button class="btn sm" data-uact="approved" data-uid="${u.id}">승인</button>${u.status!=='blocked'?`<button class="btn ghost sm" data-uact="blocked" data-uid="${u.id}">차단</button>`:''}</span></div></div>`).join('')||'<p class="meta">대기 또는 차단 상태인 회원이 없어요.</p>'}</div>
-  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">미해결 신고 내역 (${reps.length})</h2>${reps.map(r=>{
+  <div class="card"><h2 class="section-title" style="margin-bottom:8px">승인 대기·제한 회원 (${pend.length})</h2>${pend.map(u=>`<div class="adm-item"><div class="row sb" style="flex-wrap:wrap"><span><b>${E(u.nickname)}</b> · ${E(u.region)} · <span class="meta">${u.status==='blocked'?'차단됨':'승인 대기'} (${E(u.email||u.id.slice(0,8))})</span></span><span class="row"><button class="btn sm" data-uact="approved" data-uid="${u.id}">승인</button>${u.status!=='blocked'?`<button class="btn ghost sm" data-uact="blocked" data-uid="${u.id}">차단</button>`:''}</span></div></div>`).join('')||'<p class="meta">대기 또는 차단 상태인 회원이 없어요.</p>'}</div>
+  <div class="card"><h2 class="section-title" style="margin-bottom:8px">미해결 신고 내역 (${reps.length})</h2>${reps.map(r=>{
     const pid=r.target_type==='post'?r.target_id:(authState.commentPostMap[r.target_id]||r.post_id||'');
     return `<div class="adm-item"><div class="row sb" style="flex-wrap:wrap"><div><b>${r.target_type==='comment'?'댓글 신고':'게시글 신고'}</b> · <span class="meta">${E(r.reason)}</span></div><span class="row">${pid?`<a class="btn ghost sm" href="#/p/${E(pid)}">원문 보기</a>`:''}<button class="btn sm" data-rresolve="${E(r.target_type)}" data-rtid="${E(r.target_id)}">신고 해결(초기화)</button></span></div></div>`;
   }).join('')||'<p class="meta">미해결 신고가 없어요.</p>'}</div>
-  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">숨김·신고된 게시글 (${hiddenPosts.length})</h2>${hiddenPosts.map(p=>`<div class="adm-item"><div class="row sb" style="flex-wrap:wrap"><a href="#/p/${p.id}"><b>${p.hid?'[숨김] ':''}${E(p.t||unpack(p.x).body.slice(0,42))}</b> <span class="meta">(${E(p.a)} · 신고 ${p.rc||0})</span></a><span class="row">${p.rc?`<button class="btn ghost sm" data-rresolve="post" data-rtid="${p.id}">신고 초기화</button>`:''}${p.hid?`<button class="btn soft sm" data-unhide="${p.id}">숨김 해제</button>`:`<button class="btn ghost sm" data-hide="${p.id}">숨기기</button>`}<button class="btn sm" data-del="${p.id}">삭제</button></span></div></div>`).join('')||'<p class="meta">숨김·신고된 게시글이 없어요.</p>'}</div>
-  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">숨김·신고된 댓글 (${admCms.length})</h2>${admCms.map(c=>{
+  <div class="card"><h2 class="section-title" style="margin-bottom:8px">숨김·신고된 게시글 (${hiddenPosts.length})</h2>${hiddenPosts.map(p=>`<div class="adm-item"><div class="row sb" style="flex-wrap:wrap"><a href="#/p/${p.id}"><b>${p.hid?'[숨김] ':''}${E(p.t||unpack(p.x).body.slice(0,42))}</b> <span class="meta">(${E(p.a)} · 신고 ${p.rc||0})</span></a><span class="row">${p.rc?`<button class="btn ghost sm" data-rresolve="post" data-rtid="${p.id}">신고 초기화</button>`:''}${p.hid?`<button class="btn soft sm" data-unhide="${p.id}">숨김 해제</button>`:`<button class="btn ghost sm" data-hide="${p.id}">숨기기</button>`}<button class="btn sm" data-del="${p.id}">삭제</button></span></div></div>`).join('')||'<p class="meta">숨김·신고된 게시글이 없어요.</p>'}</div>
+  <div class="card"><h2 class="section-title" style="margin-bottom:8px">숨김·신고된 댓글 (${admCms.length})</h2>${admCms.map(c=>{
     const pid=c.post_id,cid=c.id,hid=Boolean(c.is_hidden??c.hid),rc=c.report_count??c.rc??0,an=c.is_anon?'익명쌤':(c.author_name||c.a);
     return `<div class="adm-item"><div class="row sb" style="flex-wrap:wrap"><a href="#/p/${E(pid)}"><span>${hid?'<b>[숨김]</b> ':''}${E((c.body||c.x||'').slice(0,55))}</span> <span class="meta">(${E(an)} · 신고 ${rc})</span></a><span class="row">${rc?`<button class="btn ghost sm" data-rresolve="comment" data-rtid="${E(cid)}">신고 초기화</button>`:''}${hid?`<button class="btn soft sm" data-cmunhide="${E(cid)}" data-pid="${E(pid)}">숨김 해제</button>`:`<button class="btn ghost sm" data-cmhide="${E(cid)}" data-pid="${E(pid)}">숨기기</button>`}<button class="btn sm" data-admcmdel="${E(cid)}" data-pid="${E(pid)}">삭제</button></span></div></div>`;
   }).join('')||'<p class="meta">숨김·신고된 댓글이 없어요.</p>'}</div>`;
@@ -1468,8 +1472,8 @@ function openPendingLegal(){
   legalDlg(kind);
 }
 function legalDlg(kind){
-  const terms=`${dh('전북스쿨 이용약관')}<div class="txt" style="font-size:15px;line-height:1.75"><p><b>1. 목적 및 가입 자격</b><br>전북스쿨은 전북 지역 유치원·초등·중등·고등 교사들이 수업·업무·일상을 안전하게 나누기 위한 비공개 커뮤니티입니다. 전북특별자치도교육청 교직원 웹메일 인증을 마친 교원만 이용할 수 있습니다.</p><p><b>2. 게시물 및 자료 첨부 원칙</b><br>• 학생, 학부모, 동료 교직원을 특정할 수 있는 실명·사진·연락처·상담 기록 등 개인정보는 절대 게시하거나 첨부할 수 없습니다.<br>• 타인의 수업 자료나 저작물을 공유할 때는 원출처와 라이선스를 반드시 확인하고 밝혀 주세요.<br>• 서로를 존중하지 않는 비방, 정치적 선동, 사교육·영리 광고 게시물은 예고 없이 숨김 또는 삭제될 수 있습니다.</p><p><b>3. 신고 및 임시 보호 조치</b><br>개인정보 노출이나 약관 위반 우려로 3명 이상의 신고가 누적된 글·댓글은 피해 예방을 위해 즉시 자동 숨김 처리되며 운영자가 확인 후 복구 또는 삭제합니다.</p></div>`;
-  const priv=`${dh('개인정보 처리방침')}<div class="txt" style="font-size:15px;line-height:1.75"><p><b>1. 수집하는 항목</b><br>• 필수: 전북교육청 교직원 웹메일 주소(교원 자격 확인 및 로그인용), 별명, 소속 학교급, 근무 시군<br>• 서비스 이용 중 생성: 작성 게시글·댓글·첨부파일, 공감·스크랩, 알림, 나의 할 일 목록<br>• 급여명세서·재직증명서·주민등록번호·실명·휴대폰 번호는 수집하지 않습니다.</p><p><b>2. 개인정보의 보호 및 비공개 원칙</b><br>• 교직원 이메일 주소는 비공개 테이블에 분리 보관되어 다른 회원에게 절대 노출되지 않습니다.<br>• 새 글과 댓글은 고유 별명으로 표시하며, 전북 학교 현장의 갑질·부당 지시 등 문제는 외부 Google 설문 익명 제보함으로 분리 접수합니다.<br>• 비로그인 외부인은 게시글과 첨부파일을 열람할 수 없도록 데이터베이스·스토리지 행 수준 보안(RLS)을 적용합니다.</p><p><b>3. 보관 기간 및 파기</b><br>회원 탈퇴 요청 시 계정 정보를 지체 없이 파기합니다.${CFG.operatorEmail?`<br>문의: ${E(CFG.operatorEmail)}`:''}</p></div>`;
+  const terms=`${dh('전북스쿨 이용약관')}<div class="txt" style="font-size:var(--jb-body);line-height:1.75"><p><b>1. 목적 및 가입 자격</b><br>전북스쿨은 전북 지역 유치원·초등·중등·고등 교사들이 수업·업무·일상을 안전하게 나누기 위한 비공개 커뮤니티입니다. 전북특별자치도교육청 교직원 웹메일 인증을 마친 교원만 이용할 수 있습니다.</p><p><b>2. 게시물 및 자료 첨부 원칙</b><br>• 학생, 학부모, 동료 교직원을 특정할 수 있는 실명·사진·연락처·상담 기록 등 개인정보는 절대 게시하거나 첨부할 수 없습니다.<br>• 타인의 수업 자료나 저작물을 공유할 때는 원출처와 라이선스를 반드시 확인하고 밝혀 주세요.<br>• 서로를 존중하지 않는 비방, 정치적 선동, 사교육·영리 광고 게시물은 예고 없이 숨김 또는 삭제될 수 있습니다.</p><p><b>3. 신고 및 임시 보호 조치</b><br>개인정보 노출이나 약관 위반 우려로 3명 이상의 신고가 누적된 글·댓글은 피해 예방을 위해 즉시 자동 숨김 처리되며 운영자가 확인 후 복구 또는 삭제합니다.</p></div>`;
+  const priv=`${dh('개인정보 처리방침')}<div class="txt" style="font-size:var(--jb-body);line-height:1.75"><p><b>1. 수집하는 항목</b><br>• 필수: 전북교육청 교직원 웹메일 주소(교원 자격 확인 및 로그인용), 별명, 소속 학교급, 근무 시군<br>• 서비스 이용 중 생성: 작성 게시글·댓글·첨부파일, 공감·스크랩, 알림, 나의 할 일 목록<br>• 급여명세서·재직증명서·주민등록번호·실명·휴대폰 번호는 수집하지 않습니다.</p><p><b>2. 개인정보의 보호 및 비공개 원칙</b><br>• 교직원 이메일 주소는 비공개 테이블에 분리 보관되어 다른 회원에게 절대 노출되지 않습니다.<br>• 새 글과 댓글은 고유 별명으로 표시하며, 전북 학교 현장의 갑질·부당 지시 등 문제는 외부 Google 설문 익명 제보함으로 분리 접수합니다.<br>• 비로그인 외부인은 게시글과 첨부파일을 열람할 수 없도록 데이터베이스·스토리지 행 수준 보안(RLS)을 적용합니다.</p><p><b>3. 보관 기간 및 파기</b><br>회원 탈퇴 요청 시 계정 정보를 지체 없이 파기합니다.${CFG.operatorEmail?`<br>문의: ${E(CFG.operatorEmail)}`:''}</p></div>`;
   dlg(kind==='terms'?terms:priv);
 }
 
