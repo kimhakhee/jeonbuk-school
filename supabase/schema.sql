@@ -60,9 +60,13 @@ stable
 security definer
 set search_path = ''
 as $$
+  -- RLS must verify the user's current confirmed email, not only historical approval.
   select exists (
-    select 1 from public.profiles
-    where id = (select auth.uid()) and status = 'approved'
+    select 1 from public.profiles p
+    join auth.users u on u.id = p.id
+    join public.allowed_domains d on d.domain = lower(split_part(coalesce(u.email, ''), '@', 2))
+    where p.id = (select auth.uid()) and p.status = 'approved'
+      and u.email_confirmed_at is not null
   );
 $$;
 
@@ -73,7 +77,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select exists (
+  select (select app_private.is_approved_teacher()) and exists (
     select 1 from public.profiles
     where id = (select auth.uid()) and role = 'admin' and status = 'approved'
   );
@@ -124,14 +128,16 @@ as $$
 declare
   v_domain text;
   v_auto boolean := false;
+  v_valid boolean := false;
   v_status text := 'pending';
 begin
   v_domain := lower(split_part(coalesce(new.email, ''), '@', 2));
-  select auto_approve into v_auto
+  select true, auto_approve into v_valid, v_auto
   from public.allowed_domains
   where domain = v_domain;
+  v_valid := coalesce(v_valid, false) and new.email_confirmed_at is not null;
 
-  if coalesce(v_auto, false) and new.email_confirmed_at is not null then
+  if v_valid and coalesce(v_auto, false) then
     v_status := 'approved';
   end if;
 
@@ -140,6 +146,7 @@ begin
   on conflict (id) do update
     set status = case
       when public.profiles.status = 'blocked' then 'blocked'
+      when not v_valid then 'pending'
       when public.profiles.status = 'approved' then 'approved'
       else excluded.status
     end,
