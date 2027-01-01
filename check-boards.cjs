@@ -23,6 +23,11 @@ assert(!welcomeHTML.includes('rel="noopener"'));
 for(const html of [welcomeHTML,indexHTML]){assert(html.includes('property="og:image"'));assert(html.includes('<noscript>'))}
 assert(/supabase-js@2\.91\.0\/dist\/umd\/supabase\.js" integrity="sha384-[A-Za-z0-9+/]{64}" crossorigin="anonymous"/.test(indexHTML));
 assert(welcomeHTML.includes('noindex,nofollow'));
+// Deep-link paths are logical routes, not browser anchor targets; they keep the header visible.
+assert(welcomeHTML.includes('id="about-content"')&&welcomeHTML.includes('id="guide-content"'));
+assert(!/id="(?:about|guide)"/.test(welcomeHTML));
+assert.equal(regionData.flatMap(r=>r[3]).length,56);
+for(const region of regionData)for(const feature of region[3])assert(feature[1].split('\n').length<=2);
 assert(welcomeHTML.includes('https://www.sunchang.go.kr/tour')&&!welcomeHTML.includes('old.sunchang.go.kr'));
 assert(welcomeHTML.includes('https://k-knowledge.kr/srch/read.jsp?id=292765282')&&!welcomeHTML.includes('filedown.php'));
 for(const html of [welcomeHTML,indexHTML])assert(!/fonts\.googleapis\.com|fonts\.gstatic\.com|Gowun Dodum/.test(html));
@@ -42,6 +47,13 @@ assert(!home().includes('name="anon"'));assert(channelNav('talk').includes('익�
 assert(mTodoBar().includes('생활기록부 한 번 더 살펴보기'));
 assert.deepEqual(B.grade.rooms,['유치원','초등','중등','고등']);
 assert.deepEqual(B.files.rooms,['유치원','초등','중등','고등']);
+assert.deepEqual(REG,['고창','군산','김제','남원','무주','부안','순창','완주','익산','임실','장수','전주','정읍','진안']);
+assert(!post(S.posts.find(x=>x.b==='talk'&&!x.no),false,true).includes('>도란도란</span>'));
+assert(post(S.posts.find(x=>x.b==='talk'&&!x.no)).includes('>도란도란</span>'));
+cur='#/b/files/유치원';filt=roomChoice();const emptyBoard=board('files');assert(emptyBoard.includes('모든 학교급')&&emptyBoard.includes('전체 말머리')&&emptyBoard.includes('아직 등록된 자료가 없어요.'));assert(emptyBoard.includes('data-row'));
+cur='#/b/meet';filt='전체';const meeting=board('meet');assert(meeting.indexOf('내 지역(전주)')<meeting.indexOf('data-filt="고창"'));assert(meeting.indexOf('data-filt="고창"')<meeting.indexOf('data-filt="군산"'));assert(meeting.includes('chip-next'));
+cur='#/search/수업';searchBoard='';const search=searchView('수업');assert(search.includes('bl search-list')&&search.includes('학교급 · 고등 · 예체능·진로'));
+cur='#/';filt='전체';subFilt='';mode='join';assert(loginCard().includes('인증 메일 받기'));mode='reset';assert(loginCard().includes('비밀번호 설정·찾기'));mode='login';
 assert.equal(normSchool('초등학교 · 3학년').room,'초등');
 assert.equal(normSchool('초등학교 · 3학년').sub,'3학년');
 assert.equal(normFiles('국어').room,'초등');
@@ -50,6 +62,7 @@ draw=()=>{};openWriter=x=>html=x;let html='';
 assert(!home().includes('data-filt='));assert(!home().includes('글 말머리'));
 for(const lv of ['중등','고등'])assert(!SUB_TAGS[lv].some(x=>x.endsWith('학년')));
 write('talk');assert(!html.includes('name="k"'));assert(!html.includes('미리보기'));
+assert(html.includes('class="wf-native"')&&html.includes('사진·파일 추가')&&html.includes('multiple accept='));
 for(const boardId of ['qna','meet']){write(boardId);assert(!html.includes('name="no"'));assert(!html.includes('name="noAll"'))}
 
 const oldRole=S.me.role;S.me.role='admin';
