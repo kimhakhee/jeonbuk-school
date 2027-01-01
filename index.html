@@ -16,7 +16,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="./icon-48.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
 <link rel="stylesheet" href="./brand.css?v=20270101-logo1">
-<script src="config.js"></script>
+<script src="config.js?v=20270101-jbmail1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.min.js"></script>
 <style>
 :root{
@@ -443,7 +443,7 @@ footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 <script>
-const CFG=Object.assign({supabaseUrl:'',supabaseAnonKey:'',allowedDomains:['jbedu.kr','jbe.go.kr'],operatorEmail:''},window.JBSCHOOL_CONFIG||{});
+const CFG=Object.assign({supabaseUrl:'',supabaseAnonKey:'',allowedDomains:['jbedu.kr'],operatorEmail:''},window.JBSCHOOL_CONFIG||{}, {allowedDomains:['jbedu.kr']});
 const LIVE=Boolean(CFG.supabaseUrl&&CFG.supabaseAnonKey);
 const rawHash=location.hash.slice(1);
 const initParams=!rawHash.startsWith('/')?new URLSearchParams(rawHash):new URLSearchParams();
@@ -1190,7 +1190,7 @@ function draw(){
   if(locked){closeSheet();globalSearch.innerHTML=''}
   updateBellUI();
   $('#footNote').textContent=LIVE?'전북교육청 웹메일 인증 교사에게만 공개됩니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
-  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270101-logo1':'#/');return}
+  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270101-jbmail1':'#/');return}
   const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href','#/');
 
   let [r,v]=route(),h='';
@@ -1665,7 +1665,7 @@ async function loadRemote(){
     avatarUrls.clear();setPass=false;if($('#dlg').open)$('#dlg').close();
     S.me={a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'guest'};S.posts=[];authState.notifs=[];authState.loading=false;
     // Skip the landing redirect for explicit login, signup, auth callback/error or a protected deep link.
-    if(!guestAuthRequested&&!msg&&cur==='#/'){location.replace('./welcome.html?v=20270101-logo1');return}
+    if(!guestAuthRequested&&!msg&&cur==='#/'){location.replace('./welcome.html?v=20270101-jbmail1');return}
     draw();openPendingLegal();return;
   }
   guestAuthRequested=false;
@@ -1980,7 +1980,7 @@ async function submit(f){
   if(fid==='account'){
     if(authState.busy||(mode!=='login'&&cdLeft()>0))return;
     authState.email=v.email.toLowerCase();
-    if(!allowedEmail(v.email)){msg='전북교육청 웹메일(@jbedu.kr, @jbe.go.kr) 주소를 확인해 주세요.';draw();return}
+    if(!allowedEmail(v.email)){msg='전북교육청 웹메일(@jbedu.kr) 주소를 확인해 주세요.';draw();return}
     authState.busy=1;msg='';draw();
     const email=authState.email,redirectTo=location.origin+location.pathname;
     try{
