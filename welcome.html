@@ -146,6 +146,9 @@ nav>a[aria-current="page"]{color:var(--rose);font-weight:800}
 .news-panel{width:220px;grid-template-columns:1fr}
 @media(max-width:720px){.top nav{flex-wrap:wrap;gap:8px 15px}.news-panel{width:min(220px,calc(100vw - 24px))}}
 .smallbtn,.cta{display:inline-flex;justify-content:center;align-items:center;white-space:nowrap}.welcome-legal a:hover{text-decoration:underline}
+
+.intro-mobile-break{display:none}
+@media(max-width:720px){.intro-mobile-break{display:inline}.intro p{font-size:clamp(12px,3.9vw,14px)}}
 </style>
 </head>
 <body>
@@ -158,7 +161,7 @@ nav>a[aria-current="page"]{color:var(--rose);font-weight:800}
 <section class="intro">
 <span class="eyebrow">전북 교육을 위한 따뜻한 연결</span>
 <h1>전북의 선생님, <em>서로를 잇다.</em></h1>
-<p>전북 14개 지역의 선생님들이 함께 배우고 성장하는 전라북도 교사 광장입니다.</p>
+<p>전북 14개 지역의 선생님들이 함께 배우고 성장하는<br class="intro-mobile-break"> 전라북도 교사 광장입니다.</p>
 <div class="ctas"><a class="cta primary" href="./?auth=login">로그인</a><a class="cta secondary" href="./?auth=join">회원가입</a></div>
 </section>
 <section id="region-map" class="experience" aria-label="전북 14개 시군 지역 지도와 네 가지 특징">
