@@ -96,10 +96,6 @@ header{position:sticky;top:0;z-index:5;background:#fffffffa;border-bottom:1px so
 .channels details>div.sub-rooms a:hover{border-color:#dfaab6}
 .channels details>div.sub-rooms a[aria-current]{background:var(--rose);border-color:var(--rose);color:#fff}
 .ch-sep{height:1px;background:var(--line);margin:6px 4px}
-.pinned{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;font-size:13.5px}
-.pinned b{display:block;color:var(--rose-d);font-size:12.5px;margin-bottom:4px}
-.pinned a{display:flex;align-items:center;padding:5px 4px;min-height:30px;font-size:14px;border-radius:7px}
-.pinned a:hover{background:var(--blush);color:var(--rose-d)}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:10px}
@@ -360,7 +356,7 @@ footer{color:var(--sub);font-size:13.5px;padding:34px 0 24px}
 #wf .field{max-width:100%}
 #wf label:not(.chk){display:block;margin:14px 0 6px;font-weight:600}
 #wf .paper{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
-#wf .paper textarea,#textPreview{width:100%;min-height:clamp(240px,35vh,450px);padding:18px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;border:0;display:block;font:inherit;line-height:1.75}
+#wf .paper textarea{width:100%;min-height:clamp(240px,35vh,450px);padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;border:0;display:block;font:inherit;line-height:1.75}
 #wf .paper:focus-within{border-color:var(--rose)}
 #wf .wfActions{display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:14px 0;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:3}
 #wf .wfActions .btn{min-width:88px}
@@ -565,37 +561,41 @@ function roomChoice(){
 }
 const postPath=p=>hasSubRooms(p.b)?roomPath(p.b,postRoom(p.b,p.k)):'#/b/'+p.b;
 
-const H=36e5,T=Date.now();
-const seed=[
-  ['talk','일상','','방학식 끝나고 텅 빈 교실에 잠깐 앉아 있었어요. 한 해 동안 다들 정말 고생 많으셨어요.','햇살교실','전주',1,12],
-  ['talk','칭찬','','우리 반 아이가 편지에 “선생님 덕분에 학교 오는 게 좋았어요”라고 써 줬어요. 오래 간직하려고요.','민들레쌤','남원',3,24],
-  ['talk','고민','','새 학기 교실 배치 고민 중이에요. 모둠형과 ㄷ자형 중 어떤 쪽이 편하셨나요?','초록칠판','군산',6,7],
-  ['grade','초등 · 1학년','입학 첫 주, 이런 놀이로 시작했어요','이름표 놀이, 학교 한 바퀴, 짝꿍 얼굴 그리기 순서로 진행했어요. 긴장이 금방 풀리더라고요.','봄동산','익산',9,15],
-  ['grade','초등 · 5학년','분수의 덧셈, 색종이로 풀어 본 수업','크기가 다른 분수를 겹쳐 보며 통분이 왜 필요한지 이야기했어요.','수학한스푼','정읍',26,9],
-  ['grade','중등 · 국어','첫 시간 독서 취향 빙고 활동','좋아하는 장르와 최근 읽은 웹툰·소설로 빙고를 하니 중학생들도 금방 집중하네요.','책갈피','전주',12,14],
-  ['grade','고등 · 예체능·진로','세특 상담 전 자기점검 질문지','수업 중 가장 깊이 탐구한 주제와 변화한 생각을 세 줄로 먼저 적어 오게 했어요.','노을빛교실','전주',16,18],
-  ['grade','유치원 · 만 5세','바깥놀이 후 그림일기 나누기','오늘 가장 재미있었던 순간을 스티커와 그림으로 표현하고 한 문장씩 이야기 나눴어요.','들꽃쌤','임실',34,13],
-  ['qna','학부모 상담','첫 상담 때 어떤 말로 시작하시나요?','신규라 많이 긴장돼요. 분위기를 부드럽게 여는 말이 있다면 알려 주세요.','새싹교사','고창',5,8],
-  ['qna','학급운영','아침 시간 10분, 어떻게 보내시나요?','책 읽기만 하니 조금 지루해해요. 짧게 할 수 있는 활동을 추천해 주세요.','봄동산','익산',22,10],
-  ['files','초등 · 3학년','그림책으로 여는 첫 수업 질문 모음','표지만 보고 떠오르는 것, 주인공에게 묻고 싶은 것, 나라면 어떻게 할지 세 가지로 시작해요.','책갈피','전주',19,21],
-  ['files','행정 · 학급경영','새 학기 자기소개 활동지·안내장 점검표','좋아하는 것 세 가지 활동지와 발송 전 날짜·개인정보 포함 여부를 점검하는 표입니다.','그림책방','부안',30,27],
-  ['meet','전주','그림책 읽는 저녁 모임, 함께해요','한 달에 한 번, 수업에 쓰기 좋은 그림책을 한 권씩 가져와 읽는 모임이에요.','책갈피','전주',15,14],
-  ['meet','군산','놀이 수업 같이 연구해요','서로 해 본 놀이를 하나씩 소개하고 직접 해 보는 모임이에요.','초록칠판','군산',46,9]
-].map((s,i)=>({id:'s'+i,b:s[0],k:s[1],t:s[2],x:s[3],u:'',files:[],a:s[4],r:s[5],icon:'',anon:0,ed:0,ts:T-s[6]*H,l:s[7],cc:0,rc:0,no:0,hid:0,ex:1,cm:[]}));
-seed[8].cm.push({id:'sc0',parentId:null,a:'햇살교실',icon:'',anon:0,x:'아이의 좋은 점 하나를 먼저 말씀드리면 분위기가 한결 편해져요.',ts:T-4*H});
-seed[8].cc=1;
-const demoNotices=Object.keys(B).map(k=>({id:'n_'+k,b:k,k:'공지',t:'글을 쓰기 전에 읽어 주세요',x:'서로를 존중하는 말로 이야기해 주세요.\n학생, 학부모, 동료의 이름과 사진 같은 개인정보는 올리지 말아 주세요.\n다른 사람의 자료를 나눌 때는 출처를 함께 적어 주세요.',u:'',files:[],a:'전북스쿨',r:'운영',icon:'',anon:0,ed:0,ts:T-200*H,l:0,cc:0,rc:0,no:1,hid:0,ex:1,cm:[]}));
-seed.push(...demoNotices);
-
-const KEY='jbschool3';let S;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.posts)S={v:4,hideEx:0,lockPreview:0,reports:[],notifs:[],posts:seed,me:{a:'우리쌤',lv:'초등',r:'전주',role:'member',status:'approved'},todo:[{x:'생활기록부 한 번 더 살펴보기',d:0},{x:'교실 사물함 정리',d:0},{x:'따뜻한 차 한잔 마시기',d:1}]};
-else{
-  S.reports=S.reports||[];S.notifs=S.notifs||[];
-  S.posts.forEach(p=>{p.files=p.files||[];p.b=boardKey(p.b);p.cc=typeof p.cc==='number'?p.cc:(p.cm?.length||0)});
-  S.me=Object.assign({a:'우리쌤',lv:'초등',r:'전주',role:'member',status:'approved'},S.me);
+const KEY='jbschool3';
+// Only the offline preview needs sample posts and local data.
+function loadDemoState(){
+  let S;
+  try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(S?.posts){
+    S.reports=S.reports||[];S.notifs=S.notifs||[];
+    S.posts.forEach(p=>{p.files=p.files||[];p.b=boardKey(p.b);p.cc=typeof p.cc==='number'?p.cc:(p.cm?.length||0)});
+    S.me=Object.assign({a:'우리쌤',lv:'초등',r:'전주',role:'member',status:'approved'},S.me);
+    return S;
+  }
+  const H=36e5,T=Date.now();
+  const seed=[
+    ['talk','일상','','방학식 끝나고 텅 빈 교실에 잠깐 앉아 있었어요. 한 해 동안 다들 정말 고생 많으셨어요.','햇살교실','전주',1,12],
+    ['talk','칭찬','','우리 반 아이가 편지에 “선생님 덕분에 학교 오는 게 좋았어요”라고 써 줬어요. 오래 간직하려고요.','민들레쌤','남원',3,24],
+    ['talk','고민','','새 학기 교실 배치 고민 중이에요. 모둠형과 ㄷ자형 중 어떤 쪽이 편하셨나요?','초록칠판','군산',6,7],
+    ['grade','초등 · 1학년','입학 첫 주, 이런 놀이로 시작했어요','이름표 놀이, 학교 한 바퀴, 짝꿍 얼굴 그리기 순서로 진행했어요. 긴장이 금방 풀리더라고요.','봄동산','익산',9,15],
+    ['grade','초등 · 5학년','분수의 덧셈, 색종이로 풀어 본 수업','크기가 다른 분수를 겹쳐 보며 통분이 왜 필요한지 이야기했어요.','수학한스푼','정읍',26,9],
+    ['grade','중등 · 국어','첫 시간 독서 취향 빙고 활동','좋아하는 장르와 최근 읽은 웹툰·소설로 빙고를 하니 중학생들도 금방 집중하네요.','책갈피','전주',12,14],
+    ['grade','고등 · 예체능·진로','세특 상담 전 자기점검 질문지','수업 중 가장 깊이 탐구한 주제와 변화한 생각을 세 줄로 먼저 적어 오게 했어요.','노을빛교실','전주',16,18],
+    ['grade','유치원 · 만 5세','바깥놀이 후 그림일기 나누기','오늘 가장 재미있었던 순간을 스티커와 그림으로 표현하고 한 문장씩 이야기 나눴어요.','들꽃쌤','임실',34,13],
+    ['qna','학부모 상담','첫 상담 때 어떤 말로 시작하시나요?','신규라 많이 긴장돼요. 분위기를 부드럽게 여는 말이 있다면 알려 주세요.','새싹교사','고창',5,8],
+    ['qna','학급운영','아침 시간 10분, 어떻게 보내시나요?','책 읽기만 하니 조금 지루해해요. 짧게 할 수 있는 활동을 추천해 주세요.','봄동산','익산',22,10],
+    ['files','초등 · 3학년','그림책으로 여는 첫 수업 질문 모음','표지만 보고 떠오르는 것, 주인공에게 묻고 싶은 것, 나라면 어떻게 할지 세 가지로 시작해요.','책갈피','전주',19,21],
+    ['files','행정 · 학급경영','새 학기 자기소개 활동지·안내장 점검표','좋아하는 것 세 가지 활동지와 발송 전 날짜·개인정보 포함 여부를 점검하는 표입니다.','그림책방','부안',30,27],
+    ['meet','전주','그림책 읽는 저녁 모임, 함께해요','한 달에 한 번, 수업에 쓰기 좋은 그림책을 한 권씩 가져와 읽는 모임이에요.','책갈피','전주',15,14],
+    ['meet','군산','놀이 수업 같이 연구해요','서로 해 본 놀이를 하나씩 소개하고 직접 해 보는 모임이에요.','초록칠판','군산',46,9]
+  ].map((s,i)=>({id:'s'+i,b:s[0],k:s[1],t:s[2],x:s[3],u:'',files:[],a:s[4],r:s[5],icon:'',anon:0,ed:0,ts:T-s[6]*H,l:s[7],cc:0,rc:0,no:0,hid:0,ex:1,cm:[]}));
+  seed[8].cm.push({id:'sc0',parentId:null,a:'햇살교실',icon:'',anon:0,x:'아이의 좋은 점 하나를 먼저 말씀드리면 분위기가 한결 편해져요.',ts:T-4*H});
+  seed[8].cc=1;
+  const demoNotices=Object.keys(B).map(k=>({id:'n_'+k,b:k,k:'공지',t:'글을 쓰기 전에 읽어 주세요',x:'서로를 존중하는 말로 이야기해 주세요.\n학생, 학부모, 동료의 이름과 사진 같은 개인정보는 올리지 말아 주세요.\n다른 사람의 자료를 나눌 때는 출처를 함께 적어 주세요.',u:'',files:[],a:'전북스쿨',r:'운영',icon:'',anon:0,ed:0,ts:T-200*H,l:0,cc:0,rc:0,no:1,hid:0,ex:1,cm:[]}));
+  seed.push(...demoNotices);
+  return {v:4,hideEx:0,lockPreview:0,reports:[],notifs:[],posts:seed,me:{a:'우리쌤',lv:'초등',r:'전주',role:'member',status:'approved'},todo:[{x:'생활기록부 한 번 더 살펴보기',d:0},{x:'교실 사물함 정리',d:0},{x:'따뜻한 차 한잔 마시기',d:1}]};
 }
-if(LIVE)S={v:4,hideEx:1,lockPreview:0,reports:[],notifs:[],posts:[],me:{a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'guest'},todo:[]};
+let S=LIVE?{v:4,hideEx:1,lockPreview:0,reports:[],notifs:[],posts:[],me:{a:'전북쌤',lv:'초등',r:'전주',role:'member',status:'guest'},todo:[]}:loadDemoState();
 
 let authState={loading:LIVE,user:null,email:'',remember:false,otpSent:0,busy:0,likeSet:new Set(),scrapSet:new Set(),notifs:[],adminReports:[],adminComments:[],pendingUsers:[],commentPostMap:{}};
 const emailKey='jbschool:remember-email';
@@ -1571,9 +1571,16 @@ async function ensureScrapPosts(){
   const {data}=await sb.from('posts_feed').select('*').in('id',missing);
   if(data?.length){mergePosts(data);draw()}
 }
+let notifRequest;
 async function refreshNotifs(){
   if(!LIVE||!sb||!authState.user||isLocked())return;
   const uid=authState.user.id;
+  if(notifRequest?.uid===uid)return notifRequest.pending;
+  const pending=fetchNotifs(uid).finally(()=>{if(notifRequest?.pending===pending)notifRequest=null});
+  notifRequest={uid,pending};
+  return pending;
+}
+async function fetchNotifs(uid){
   const {data,error}=await sb.from('notifications').select('*').eq('user_id',uid).order('created_at',{ascending:false}).limit(30);
   if(error||authState.user?.id!==uid||isLocked())return;
   authState.notifs=data||[];

@@ -41,7 +41,7 @@ for(const k of ['qna','meet']){
 // 업무가방 게시판 제거: 메뉴·홈·검색·글쓰기 어디에도 노출되지 않고, 옛 글·옛 주소는 자료실로 안전하게 이어진다.
 assert(!('work' in B));assert.deepEqual(Object.keys(B),['talk','grade','qna','files','meet']);
 assert(!fs.readFileSync('index.html','utf8').includes('i-work'));
-assert(seed.every(p=>B[p.b]));assert(!S.posts.some(p=>p.id==='n_work'));
+assert(S.posts.length>0 && S.posts.every(p=>B[p.b]));assert(!S.posts.some(p=>p.id==='n_work'));
 for(const k of Object.keys(B)){const nav=channelNav(k);assert(!nav.includes('업무가방')&&!nav.includes('#/b/work'))}
 assert(!home().includes('업무가방'));assert(!board('files').includes('업무가방'));assert(!searchView('선생님').includes('업무가방'));
 cur='#/b/files';write('files');assert(!html.includes('업무가방'));assert(html.includes('name="b" value="files"'));
