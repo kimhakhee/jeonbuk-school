@@ -195,7 +195,7 @@ for each row execute function app_private.handle_auth_user_sync();
 create table if not exists public.posts (
   id uuid primary key default gen_random_uuid(),
   author_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
-  board text not null check (board in ('talk','grade','work','qna','files','meet')),
+  board text not null check (board in ('talk','grade','work','qna','files','meet','union')),
   category text not null check (char_length(trim(category)) between 1 and 24),
   title text not null default '' check (char_length(title) <= 80),
   body text not null check (char_length(trim(body)) between 1 and 5000),
@@ -214,6 +214,11 @@ create table if not exists public.posts (
   updated_at timestamptz not null default now(),
   constraint posts_title_required check (board = 'talk' or char_length(trim(title)) >= 1)
 );
+
+-- 기존 설치를 교원단체 게시판 지원으로 업그레이드 (기존 행 및 권한 유지).
+alter table public.posts
+  drop constraint if exists posts_board_check,
+  add constraint posts_board_check check (board in ('talk','grade','work','qna','files','meet','union'));
 
 create index if not exists idx_posts_author_id on public.posts (author_id);
 create index if not exists idx_posts_board_created on public.posts (board, is_notice desc, created_at desc);

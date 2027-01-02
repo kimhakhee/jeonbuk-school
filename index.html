@@ -482,6 +482,7 @@ footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
 <symbol id="i-qna" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5c.3-3.5 5.5-3 5 .2-.3 1.8-2.5 1.8-2.5 3.8M12 16.8h.01"/></symbol>
 <symbol id="i-files" viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11zM3 11.5h18"/></symbol>
 <symbol id="i-meet" viewBox="0 0 24 24"><path d="M4 10h13v6a4 4 0 01-4 4H8a4 4 0 01-4-4zM17 11.5h1.5a2.5 2.5 0 010 5H17M8 3.5v3M12.5 3.5v3"/></symbol>
+<symbol id="i-union" viewBox="0 0 24 24"><path d="M4 10v5h4l10 4V6L8 10zM8 15l2 5h3l-2-4M21 9v7"/></symbol>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></symbol>
 <symbol id="i-all" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20C-2 11 6 1 12 7.5 18 1 26 11 12 20z"/></symbol>
@@ -536,7 +537,8 @@ const B={
   grade:{n:'학교급',d:'유치원·초등·중등·고등 학교급별로 수업과 학급 이야기를 나눠요',c:1,rooms:SCHOOLS,cat:SCHOOLS},
   qna:{n:'묻고 답하기',d:'수업·상담·행정·복무 고민을 동료 선생님께 물어보세요',c:3,rooms:[],cat:['학급운영','학부모 상담','수업','나이스','복무·인사']},
   files:{n:'자료실',d:'학교급별 수업 자료와 학급 운영 자료를 공유해요',c:4,rooms:FILE_ROOMS,cat:FILE_ROOMS},
-  meet:{n:'지역 모임',d:'전북 14개 시군 선생님의 연구회·취미 모임을 만나요',c:0,rooms:[],cat:REG}
+  meet:{n:'지역 모임',d:'전북 14개 시군 선생님의 연구회·취미 모임을 만나요',c:0,rooms:[],cat:REG},
+  union:{n:'교원단체',d:'교원단체 소식·활동·의견을 나눠 주세요.',c:2,rooms:[],cat:['교원단체']}
 };
 // 기존 업무가방('work')은 중복이라 자료실로 통합했다. DB 제약·옛 글은 그대로 두고, 읽을 때 자료실 글로 옮겨 보여 준다.
 const RETIRED_BOARD={work:'files'};
@@ -1067,6 +1069,7 @@ function channelNav(active){
   <details data-bgroup="grade" ${active==='grade'||!active?'open':''}><summary>${I('grade')}학교급</summary>${roomLinks('grade')}</details>
   <details data-bgroup="files" ${active==='files'?'open':''}><summary>${I('files')}자료실</summary>${roomLinks('files')}</details>
   <a href="#/b/qna" class="${active==='qna'?'here':''}">${I('qna')}묻고 답하기</a>
+  <a href="#/b/union" class="${active==='union'?'here':''}">${I('union')}교원단체</a>
   <div class="ch-sep"></div>
   <a href="#/scrap" class="${active==='scrap'?'here':''}">${I('mark')}스크랩 보관함</a>
   <a href="https://docs.google.com/forms/d/e/1FAIpQLScNXQwFVdQcfALlnvUCZHZAO250PuqP1oTWYA7BTblO6W7IQg/viewform" target="_blank" rel="noopener noreferrer" title="전북 학교 갑질·부당 지시 등 현장 문제 제보">${I('lock')}학교 현장 익명 제보함 ↗</a>
@@ -1166,7 +1169,7 @@ function board(k){
     const myReg=REG.includes(S.me.r)?S.me.r:'';
     const orderedRegs=myReg?[myReg,...REG.filter(r=>r!==myReg)]:REG;
     tagBar=`<div class="chips scroll"><button type="button" data-filt="전체" class="${filt==='전체'?'on':''}">전북 전체</button>${orderedRegs.map(r=>`<button type="button" data-filt="${E(r)}" class="${filt===r?'on':''}">${E(r===myReg?`내 지역(${r})`:r)}</button>`).join('')}</div>`;
-  }else{
+  }else if(k!=='union'){
     tagBar=`<div class="chips scroll"><button type="button" data-filt="전체" class="${filt==='전체'?'on':''}">전체</button>${b.cat.map(c=>`<button type="button" data-filt="${E(c)}" class="${filt===c?'on':''}">${E(c)}</button>`).join('')}</div>`;
   }
 
@@ -1174,8 +1177,8 @@ function board(k){
     extraCtrl=`<button type="button" class="slim-sel ${unsolvedOnly?'c0':''}" data-unsolved aria-pressed="${unsolvedOnly}">${unsolvedOnly?'✓ 미해결만':'미해결만 보기'}</button>`;
   }
 
-  const headRow=`${mTodoBar()}<div class="phead"><div><h1>${E(title)}</h1></div><div class="row"><button class="btn desktopWrite" data-write="${k}">${I('pen')}글쓰기</button></div></div>`;
-  const filterRow=`${roomBar}<div class="bar-filter">${tagBar?chipRail(tagBar):'<span></span>'}${extraCtrl?`<div class="row" style="margin-left:auto">${extraCtrl}</div>`:''}</div>`;
+  const headRow=`${mTodoBar()}<div class="phead"><div><h1>${E(title)}</h1>${k==='union'?`<p>${E(b.d)}</p>`:''}</div><div class="row"><button class="btn desktopWrite" data-write="${k}">${I('pen')}글쓰기</button></div></div>`;
+  const filterRow=k==='union'?'':`${roomBar}<div class="bar-filter">${tagBar?chipRail(tagBar):'<span></span>'}${extraCtrl?`<div class="row" style="margin-left:auto">${extraCtrl}</div>`:''}</div>`;
   const more=canMore?`<button class="btn soft" data-more style="width:100%">더 보기</button>`:'';
   const page=LIVE?feedState.pages?.get(pageScope().key):null;
   const pending=LIVE&&(!page||page.busy);
@@ -1412,6 +1415,7 @@ function renderWfFileList(){
 }
 function wfCatControls(board,room='',sub=''){
   if(board==='talk')return '';
+  if(board==='union')return '<input type="hidden" name="k" value="교원단체">';
   if(hasSubRooms(board)){
     // 기존 업무가방에서 옮겨 온 자료실 글은 옛 말머리를 그대로 유지할 수 있게 선택지에 남긴다.
     const keep=board==='files'&&room&&room!=='행정'&&room!=='기존 자료'&&!B.files.rooms.includes(room)?[room]:[];

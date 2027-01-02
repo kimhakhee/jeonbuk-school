@@ -65,11 +65,11 @@ assert(!home().includes('data-filt='));assert(!home().includes('글 말머리'))
 for(const lv of ['중등','고등'])assert(!SUB_TAGS[lv].some(x=>x.endsWith('학년')));
 write('talk');assert(!html.includes('name="k"'));assert(!html.includes('미리보기'));
 assert(html.includes('class="wf-native"')&&html.includes('사진·파일 추가')&&html.includes('multiple accept='));
-for(const boardId of ['talk','grade','files','qna','meet']){write(boardId);assert(!html.includes('name="no"'));assert(!html.includes('name="noAll"'));assert(html.includes('id="legacyLink" hidden'));assert(!html.includes('참고 링크 추가'))}
+for(const boardId of ['talk','grade','files','qna','meet','union']){write(boardId);assert(!html.includes('name="no"'));assert(!html.includes('name="noAll"'));assert(html.includes('id="legacyLink" hidden'));assert(!html.includes('참고 링크 추가'))}
 assert(L('https://example.com').includes('href="https://example.com"'));
 
 const oldRole=S.me.role;S.me.role='admin';
-for(const b of ['qna','meet']){write(b);assert(html.includes('name="no"'));assert(html.includes('name="noAll"'))}
+for(const b of ['qna','meet','union']){write(b);assert(html.includes('name="no"'));assert(html.includes('name="noAll"'))}
 S.me.role=oldRole;
 assert.equal(displayCat('talk','고민'),'도란도란');
 assert.equal(displayCat('grade','중등 · 2학년'),'중등');
@@ -84,8 +84,24 @@ for(const k of ['qna','meet']){
   cur='#/b/'+k;filt=roomChoice();assert.equal(filt,'전체');
   write(k);assert(html.includes('name="k"'));assert(board(k).includes('글쓰기'));
 }
+// 교원단체 전용 게시판: 공통 메뉴, 모바일/PC 글쓰기, 일반 회원 조회·검색·상세.
+cur='#/b/union';filt=roomChoice();assert.equal(filt,'전체');
+assert.equal(pageScope().k,'union');
+const unionNav=channelNav('union');assert(unionNav.indexOf('묻고 답하기</a>')<unionNav.indexOf('교원단체</a>'));assert(unionNav.includes('href="#/b/union" class="here"'));
+assert(board('union').includes('교원단체 소식·활동·의견'));
+assert(!board('union').includes('data-filt='));
+write('union');assert(html.includes('name="b" value="union"')&&html.includes('name="k" value="교원단체"')&&html.includes('name="t"'));
+const unionRow=mapPostRow({id:'union-check',board:'union',category:'교원단체',title:'단체 활동 안내',body:'교원단체 의견',created_at:new Date().toISOString(),updated_at:new Date().toISOString(),author_name:'꼼꼼노트',author_region:'완주'});
+S.posts.push(unionRow);
+assert.equal(unionRow.b,'union');assert(inB('union').some(p=>p.id==='union-check'));assert(!inB('talk').some(p=>p.id==='union-check'));
+assert(board('union').includes('단체 활동 안내'));assert(searchView('단체 활동 안내').includes('#/p/union-check'));assert(detail('union-check').includes('단체 활동 안내'));
+S.posts.pop();
+assert(schema.includes("board in ('talk','grade','work','qna','files','meet','union')"));
+assert(welcomeHTML.includes('<dt>교원단체</dt>'));
+assert(indexHTML.includes('id="i-union"'));
+cur='#/';
 // 업무가방 게시판 제거: 메뉴·홈·검색·글쓰기 어디에도 노출되지 않고, 옛 글·옛 주소는 자료실로 안전하게 이어진다.
-assert(!('work' in B));assert.deepEqual(Object.keys(B),['talk','grade','qna','files','meet']);
+assert(!('work' in B));assert.deepEqual(Object.keys(B),['talk','grade','qna','files','meet','union']);
 assert(!fs.readFileSync('index.html','utf8').includes('i-work'));
 assert(S.posts.length>0 && S.posts.every(p=>B[p.b]));assert(!S.posts.some(p=>p.id==='n_work'));
 for(const k of Object.keys(B)){const nav=channelNav(k);assert(!nav.includes('업무가방')&&!nav.includes('#/b/work'))}
