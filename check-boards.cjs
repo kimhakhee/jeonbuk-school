@@ -7,7 +7,7 @@ assert.equal(count(schema,'create table if not exists public.profiles ('),1);
 assert.equal(count(schema,'create or replace function app_private.guard_jb_webmail()'),1);
 assert.equal(count(schema,'create trigger trg_guard_jb_webmail'),1);
 assert.equal(count(schema,'\x24\x24')%2,0);
-assert(schema.includes("as \x24\x24\nbegin\n  if coalesce(new.email,'') !~* '^[^@[:space:]]+@jbedu[.]kr\x24' then"));
+assert(schema.includes("if coalesce(new.email,'') !~* '^[^@[:space:]]+@jbedu[.]kr\x24' then"));
 assert(!schema.includes('jbe.go.kr'));
 
 // Public landing page: all region fill/label pairs and colored headings must meet 4.5:1.

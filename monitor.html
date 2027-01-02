@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>전북스쿨 | 운영 열람 전용</title>
+<link rel="icon" href="./favicon.ico">
+<link rel="stylesheet" href="./monitor.css">
+<script src="./config.js?v=20270101-jbmail1" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.91.0/dist/umd/supabase.js" integrity="sha384-1vZzpMA9zM/FgZ3vytg792eb58Gol6aHJqfvVZhI38dh7+a24GB0t8PlzGQNk4Uj" crossorigin="anonymous" defer></script>
+<script src="./monitor.js" defer></script>
+</head><body>
+<header><img src="./brand-wordmark.svg" alt="전북스쿨" width="128" height="34"><span>운영 열람 전용</span><button id="logout" hidden>로그아웃</button></header>
+<main>
+<section id="gate" class="card">
+<h1 id="gateTitle">운영 담당자 로그인</h1>
+<p>지정된 운영 담당자 이메일로 인증 링크를 받아 로그인하세요.</p>
+<form id="login"><label for="email">지정 이메일</label><input type="email" required id="email" autocomplete="email" placeholder="이메일 주소"><button class="primary">인증 메일 받기</button></form>
+<p class="note" id="status" role="status">게시글·댓글만 열람할 수 있습니다.</p>
+</section>
+<section id="reader" hidden>
+<div class="title"><div><h1>게시글 열람</h1><p>운영 목적의 읽기 전용 화면입니다. 게시물 및 댓글의 외부 공유를 금지합니다.</p></div><button id="refresh" class="secondary">새로고침</button></div>
+<label class="board-label" for="board">게시판</label><select id="board"><option value="">전체</option><option value="talk">도란도란</option><option value="meet">지역 모임</option><option value="grade">학교급</option><option value="files">자료실</option><option value="qna">묻고 답하기</option><option value="union">교원단체</option></select>
+<p id="feedStatus" role="status" class="note"></p>
+<div id="posts"></div>
+<button id="more" class="secondary" hidden>더 보기</button>
+</section>
+</main>
+<footer><p>전북스쿨 · 지정 운영 담당자 전용</p><a href="./?auth=login&legal=privacy">개인정보 처리방침</a> · <a href="mailto:kimhh0904@gmail.com">문의</a></footer>
+<noscript>이용하려면 브라우저에서 자바스크립트를 활성화해 주세요.</noscript>
+</body></html>
