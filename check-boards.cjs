@@ -88,7 +88,7 @@ for(const k of ['qna','meet']){
 cur='#/b/union';filt=roomChoice();assert.equal(filt,'전체');
 assert.equal(pageScope().k,'union');
 const unionNav=channelNav('union');assert(unionNav.indexOf('묻고 답하기</a>')<unionNav.indexOf('교원단체</a>'));assert(unionNav.includes('href="#/b/union" class="here"'));
-assert(board('union').includes('교원단체 소식·활동·의견'));
+assert(board('union').includes('교원단체 관련 글은 이 게시판에서만 작성할 수 있습니다.'));
 assert(!board('union').includes('data-filt='));
 write('union');assert(html.includes('name="b" value="union"')&&html.includes('name="k" value="교원단체"')&&html.includes('name="t"'));
 const unionRow=mapPostRow({id:'union-check',board:'union',category:'교원단체',title:'단체 활동 안내',body:'교원단체 의견',created_at:new Date().toISOString(),updated_at:new Date().toISOString(),author_name:'꼼꼼노트',author_region:'완주'});
