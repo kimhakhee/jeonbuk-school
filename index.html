@@ -298,6 +298,7 @@ dialog label.chk input{width:19px;height:19px;accent-color:var(--rose);flex:none
 
 footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
 #footNote{font-size:inherit;white-space:pre-line}
+#passwordNotice{margin-top:6px}
 .legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
 .legal button,.legal a{color:var(--sub);font-size:var(--jb-note);padding:3px 0;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .legal button:hover,.legal a:hover{color:var(--rose-d)}
@@ -470,6 +471,7 @@ footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
 <div>전북스쿨 · 전북 교사 커뮤니티</div>
 <div id="footNote" class="meta"></div>
 <div class="operator-note">교육청 공식 사이트가 아닌 교사들의 자발적 커뮤니티입니다.</div>
+<div id="passwordNotice" hidden>회원의 비밀번호는 관리자도 확인할 수 없습니다.<br>교육청 웹메일 비밀번호는 수집하지 않습니다.</div>
 <div class="legal"><button type="button" data-legal="terms">이용약관</button><button type="button" data-legal="privacy">개인정보 처리방침</button><a href="mailto:kimhh0904@gmail.com">문의하기</a></div>
 </footer>
 <nav class="tabs" id="tabs" aria-label="하단 메뉴" hidden></nav>
@@ -1317,7 +1319,8 @@ function draw(){
   if(locked){closeSheet();globalSearch.innerHTML=''}
   updateBellUI();
   $('#footNote').textContent=LIVE?'@jbedu.kr 웹메일 인증 회원과\n지정된 열람 전용 운영 담당자에게만 공개합니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
-  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270102-privacy1':'#/');return}
+  $('#passwordNotice').hidden=true;
+  if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();$('#passwordNotice').hidden=!LIVE||!$('#app #account, #app #newpass');const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270102-privacy1':'#/');return}
   const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href','#/');
 
   let [r,v]=route(),h='';
