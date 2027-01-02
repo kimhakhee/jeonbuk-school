@@ -345,7 +345,6 @@ footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
   #findToggle:not([hidden]){display:inline-flex;margin-left:auto}
   #scrapBtn,.phead .desktopWrite,header:not(.finding) #globalSearch,header.finding .bar>:not(#globalSearch):not(#findToggle),body:has(#wf) #tabs{display:none!important}
   header.finding #globalSearch{flex:1;min-width:0}
-  #wf .wfActions{bottom:env(safe-area-inset-bottom)}
   #app:has(#wf) .news,.news:not(:has(.news-box:not(.priority):not([hidden]))){display:none}
   .chips.schoolSwitch{gap:5px}
   .chips.schoolSwitch a{padding-inline:10px}
@@ -369,10 +368,9 @@ footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
 #wf .paper{margin-top:16px;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
 #wf .paper textarea{width:100%;min-height:clamp(240px,35vh,450px);padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;border:0;display:block;font:inherit;line-height:1.75}
 #wf .paper:focus-within{border-color:var(--rose)}
-#wf .wfActions{display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:14px 0;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:3}
+#wf .wfActions{display:flex;align-items:center;justify-content:flex-end;gap:18px;padding:14px 0;background:transparent;border-top:1px solid var(--line)}
 #wf .wfActions .btn{min-width:88px}
 #wf [hidden]{display:none!important}
-@media(max-width:899px){#wf .wfActions{bottom:env(safe-area-inset-bottom);background:#fff;padding:10px;border-radius:12px}}
 
 #wf .wfActions small{margin-right:auto;font-size:12px}
 #wf label:not(.chk),.phead>div:first-child,.bar-filter>*{min-width:0}
@@ -434,14 +432,19 @@ footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
 #wf input[name="t"]{font-weight:400}
 #wf #moreFields summary{cursor:pointer;padding:6px 0}
 #wf .wfReminder{margin:8px 0 10px}
-@media(max-width:899px){
+@media(max-width:899px),(max-height:800px){
   #wf .phead{margin-bottom:10px}
   #wf label:not(.chk):not(.wf-picker-label){margin:8px 0 4px}
   #wf .paper{margin-top:10px}
-  #wf .paper textarea{min-height:clamp(175px,29dvh,260px)}
   #wf .wf-picker{margin:10px 0 4px;gap:6px 10px}
   #wf .noticeSettings summary{padding:6px 0}
-  #wf .wfActions{position:static;padding:8px 0;background:transparent;border-radius:0}
+  #wf .wfActions{padding:8px 0}
+}
+@media(min-width:900px) and (max-height:800px){
+  #wf .paper textarea{min-height:clamp(160px,26dvh,220px)}
+}
+@media(max-width:899px){
+  #wf .paper textarea{min-height:clamp(175px,29dvh,260px)}
 }
 @media(max-width:899px){
  .chip-rail{flex-basis:100%}
