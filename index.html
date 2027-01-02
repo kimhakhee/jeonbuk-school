@@ -1063,10 +1063,10 @@ function channelNav(active){
   return `<nav class="channels" id="channelNav" aria-label="게시판 메뉴">
   <div class="ch-head"><b>게시판 바로가기</b><button type="button" class="ib" data-sheetclose aria-label="메뉴 닫기">${I('x')}</button></div>
   <a href="#/" class="${active==='talk'?'here':''}">${I('talk')}도란도란</a>
+  <a href="#/b/meet" class="${active==='meet'?'here':''}">${I('meet')}지역 모임</a>
   <details data-bgroup="grade" ${active==='grade'||!active?'open':''}><summary>${I('grade')}학교급</summary>${roomLinks('grade')}</details>
   <details data-bgroup="files" ${active==='files'?'open':''}><summary>${I('files')}자료실</summary>${roomLinks('files')}</details>
   <a href="#/b/qna" class="${active==='qna'?'here':''}">${I('qna')}묻고 답하기</a>
-  <a href="#/b/meet" class="${active==='meet'?'here':''}">${I('meet')}지역 모임</a>
   <div class="ch-sep"></div>
   <a href="#/scrap" class="${active==='scrap'?'here':''}">${I('mark')}스크랩 보관함</a>
   <a href="https://docs.google.com/forms/d/e/1FAIpQLScNXQwFVdQcfALlnvUCZHZAO250PuqP1oTWYA7BTblO6W7IQg/viewform" target="_blank" rel="noopener noreferrer" title="전북 학교 갑질·부당 지시 등 현장 문제 제보">${I('lock')}학교 현장 익명 제보함 ↗</a>
