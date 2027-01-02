@@ -65,7 +65,8 @@ assert(!home().includes('data-filt='));assert(!home().includes('글 말머리'))
 for(const lv of ['중등','고등'])assert(!SUB_TAGS[lv].some(x=>x.endsWith('학년')));
 write('talk');assert(!html.includes('name="k"'));assert(!html.includes('미리보기'));
 assert(html.includes('class="wf-native"')&&html.includes('사진·파일 추가')&&html.includes('multiple accept='));
-for(const boardId of ['qna','meet']){write(boardId);assert(!html.includes('name="no"'));assert(!html.includes('name="noAll"'))}
+for(const boardId of ['talk','grade','files','qna','meet']){write(boardId);assert(!html.includes('name="no"'));assert(!html.includes('name="noAll"'));assert(html.includes('id="legacyLink" hidden'));assert(!html.includes('참고 링크 추가'))}
+assert(L('https://example.com').includes('href="https://example.com"'));
 
 const oldRole=S.me.role;S.me.role='admin';
 for(const b of ['qna','meet']){write(b);assert(html.includes('name="no"'));assert(html.includes('name="noAll"'))}
@@ -98,7 +99,7 @@ const legacy=mapPostRow({id:'lw1',board:'work',category:'에듀파인·예산',t
 assert.equal(legacy.b,'files');assert.equal(boardKey('work'),'files');assert.equal(boardKey('files'),'files');assert.equal(boardKey('nope'),'talk');
 assert(rowp(legacy).includes('에듀파인·예산')&&rowp(legacy).includes('tag c4'));assert(post(legacy).includes('자료실'));assert(!post(legacy).includes('업무가방'));
 S.posts.push(legacy);originList=null;assert(detail('lw1').includes('품의 확인')&&detail('lw1').includes('#/b/files'));
-write('files',legacy);assert(html.includes('에듀파인·예산'));assert(html.includes('name="b" value="files"'));
+legacy.u='https://example.com/old';write('files',legacy);assert(html.includes('에듀파인·예산'));assert(html.includes('name="b" value="files"'));assert(html.includes('id="legacyLink" >')&&html.includes('value="https://example.com/old"'));assert(html.includes('자료 출처 (선택)'));
 S.posts.pop();cur='#/';
 const data={body:'**굵게** ==강조==',tags:'#단원',source:'직접 제작',solved:'',grade:'3학년'};
 assert.deepEqual(unpack(pack(data)),data);

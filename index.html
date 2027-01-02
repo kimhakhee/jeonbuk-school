@@ -432,6 +432,17 @@ footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
 #wf .wf-native{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #wf .wf-picker-label .i{width:18px;height:18px}
 #wf input[name="t"]{font-weight:400}
+#wf #moreFields summary{cursor:pointer;padding:6px 0}
+#wf .wfReminder{margin:8px 0 10px}
+@media(max-width:899px){
+  #wf .phead{margin-bottom:10px}
+  #wf label:not(.chk):not(.wf-picker-label){margin:8px 0 4px}
+  #wf .paper{margin-top:10px}
+  #wf .paper textarea{min-height:clamp(175px,29dvh,260px)}
+  #wf .wf-picker{margin:10px 0 4px;gap:6px 10px}
+  #wf .noticeSettings summary{padding:6px 0}
+  #wf .wfActions{position:static;padding:8px 0;background:transparent;border-radius:0}
+}
 @media(max-width:899px){
  .chip-rail{flex-basis:100%}
  .chips.schoolSwitch{display:grid;grid-template-columns:1.65fr repeat(4,minmax(0,1fr));gap:4px}
@@ -884,7 +895,8 @@ function autoRestoreDraft(f,b,rm=''){
   if(typeof d.sub==='string'&&Array.from(f.elements.sub?.options||[]).some(o=>o.value===d.sub))f.elements.sub.value=d.sub;
   if(f.elements.u&&typeof d.u==='string')f.elements.u.value=d.u;
   if(f.elements.source&&typeof d.source==='string')f.elements.source.value=d.source;
-  if((d.u||d.source)&&$('#moreFields'))$('#moreFields').open=true;
+  if($('#legacyLink'))$('#legacyLink').hidden=!f.elements.u?.value;
+  if(d.source&&$('#moreFields'))$('#moreFields').open=true;
   return true;
 }
 document.addEventListener('input',e=>{const f=e.target.form;if(f&&(f.id==='cf'||f.id==='wf')&&e.target.type!=='file'&&e.target.name!=='room')storeDraft(f)});
@@ -1464,7 +1476,6 @@ function write(k,p){
   const curSub=p?postSubTag(k,p.k):(subFilt||'');
   const locked=Boolean(hasSubRooms(k)&&hasRoom(k,curRoom));
   const info=unpack(p?.x||'');
-  const hasMore=Boolean((p&&p.u)||info.source);
 
   const catArea=k==='talk'?'<input type=hidden name=b value=talk>':locked
     ?`<div class="room-bar"><span>${E(roomTitle(k,curRoom))}</span><input type="hidden" name="b" value="${E(k)}"><input type="hidden" name="room" value="${E(curRoom)}"><select class="slim-sel" name="sub" aria-label="세부 말머리"><option value="">말머리 선택 (선택)</option>${opts(SUB_TAGS[curRoom]||[],curSub)}</select></div>`
@@ -1479,14 +1490,11 @@ function write(k,p){
     <div id="wfDraftNotice" class="row sb meta" style="margin-top:6px" ${p?'':'hidden'}><span>${p?'':'초안을 불러왔어요. 첨부파일은 다시 선택해 주세요.'}</span><button type="button" class="lnk" data-resetwf>${p?"원문으로":"새로 쓰기"}</button></div>
     <div class="wf-picker"><label class="wf-picker-label">${I('clip')}사진·파일 추가<input class="wf-native" type="file" id="wfFiles" aria-label="사진·파일 추가" aria-describedby="wfFileHelp" multiple accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.hwp,.hwpx,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt"></label><span class="meta" id="wfFileHelp">최대 5개 · 파일당 15MB <span id="wfFileCount" aria-live="polite"></span></span></div>
     <div class="wf-files" id="wfFileList"></div>
-    <details id="moreFields" style="margin-top:10px" ${hasMore?'open':''}>
-      <summary class="meta" style="cursor:pointer;user-select:none">+ 참고 링크${k==='files'?' · 자료 출처':''} 추가 (선택)</summary>
-      <label>참고 링크<input class="field" name="u" type="url" maxlength="300" placeholder="https:// (구글 드라이브, 미리캔버스, 유튜브 등)" value="${p&&p.u?E(p.u):''}"></label>
-      ${k==='files'?`<label>자료 출처<input class="field" name="source" maxlength="180" placeholder="직접 제작 또는 원출처 표기" value="${E(info.source||'') }"></label>`:''}
-    </details>
+    <div id="legacyLink" ${p?.u?'':'hidden'}><label>기존 링크<input class="field" name="u" type="url" maxlength="300" value="${E(p?.u||'')}"></label></div>
+    ${k==='files'?`<details id="moreFields" ${info.source?'open':''}><summary class="meta">자료 출처 (선택)</summary><label>자료 출처<input class="field" name="source" maxlength="180" placeholder="직접 제작 또는 원출처 표기" value="${E(info.source||'')}"></label></details>`:''}
     ${p?.anon?'<p class="meta" style="margin:10px 0 0">기존 익명 글은 수정해도 익명으로 유지됩니다.</p>':''}
     ${isAdmin()?`<details class="noticeSettings" ${p?.no?"open":""}><summary>공지 설정</summary><label class="chk"><input type="checkbox" name="no" ${p&&p.no?'checked':''}><span>상단 공지로 고정</span></label><label class="chk" style="margin-top:4px"><input type="checkbox" name="noAll" ${isAllNotice?'checked':''}><span>이 게시판의 모든 분류에 공지</span></label></details>`:''}
-    <p class="meta" style="margin:12px 0">올리기 전 실명·사진·연락처를 확인해 주세요.</p>
+    <p class="meta wfReminder">올리기 전 실명·사진·연락처를 확인해 주세요.</p>
     <div class="wfActions"><small class="meta" data-autosave aria-live="polite"></small><button type="button" class="lnk" data-exitwrite>취소</button><button class="btn" type="submit">${p?"저장하기":"올리기"}</button></div>
   </form>`);
   renderWfFileList();
@@ -1956,6 +1964,7 @@ document.addEventListener('click',async e=>{
     if(wf.elements.t)wf.elements.t.value='';
     if(wf.elements.x)wf.elements.x.value='';wf.elements.x.focus();
     if(wf.elements.u)wf.elements.u.value='';
+    if($('#legacyLink'))$('#legacyLink').hidden=true;
     if(wf.elements.source)wf.elements.source.value='';
     if(wf.elements.sub)wf.elements.sub.value='';
     $('#wfDraftNotice').hidden=true;
