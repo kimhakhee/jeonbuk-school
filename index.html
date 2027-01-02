@@ -297,7 +297,7 @@ dialog label.chk{display:flex;align-items:center;gap:9px;cursor:pointer;margin-t
 dialog label.chk input{width:19px;height:19px;accent-color:var(--rose);flex:none}
 
 footer{color:var(--sub);font-size:var(--jb-note);padding:34px 0 24px}
-#footNote{font-size:inherit}
+#footNote{font-size:inherit;white-space:pre-line}
 .legal{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
 .legal button,.legal a{color:var(--sub);font-size:var(--jb-note);padding:3px 0;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .legal button:hover,.legal a:hover{color:var(--rose-d)}
@@ -1316,7 +1316,7 @@ function draw(){
   $('#bellBtn').hidden=locked;$('#scrapBtn').hidden=locked;$('#me').hidden=locked;$('#tabs').hidden=locked;
   if(locked){closeSheet();globalSearch.innerHTML=''}
   updateBellUI();
-  $('#footNote').textContent=LIVE?'@jbedu.kr 웹메일 인증 회원과 지정된 열람 전용 운영 담당자에게만 공개합니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
+  $('#footNote').textContent=LIVE?'@jbedu.kr 웹메일 인증 회원과\n지정된 열람 전용 운영 담당자에게만 공개합니다.':'지금은 브라우저 체험 모드예요. ‘예시’ 글은 견본이고 직접 쓴 내용은 이 브라우저에만 저장됩니다.';
   if(locked){locations.clear();originList=null;if(writer)finishWriter();$('#app').innerHTML=gateView();const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href',LIVE&&!authState.user?'./welcome.html?v=20270102-privacy1':'#/');return}
   const logo=document.querySelector('header .logo');if(logo)logo.setAttribute('href','#/');
 
